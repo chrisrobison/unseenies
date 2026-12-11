@@ -15,6 +15,24 @@ A persistent, asynchronous, multiplayer, location-based AR game for phones. The 
 
 ---
 
+## The story
+
+**They were always here. We just couldn't see them.**
+
+Small, curious creatures called **Unseenies** have always lived alongside us, invisible to the eye. Researchers calibrating phone positioning kept finding "noise" that moved, remembered places and sometimes looked back. It wasn't noise. They built **the Lens** (this app) to tune in.
+
+Nobody knows why, but an Unseenie only moves when someone carries it. The ones passed between many people stay bright; the ones kept on a shelf fade. That's where **Trailmates** come in: find one, carry it somewhere new, pass it on with a note for whoever is next. Every place an Unseenie visits glows a little brighter.
+
+| Word | Means | In the code |
+|---|---|---|
+| Unseenies | the creatures | `companion` category |
+| Glints | sparks they leave behind: coins, gems, treasure | `treasure` category |
+| Trailmates | the players | players |
+| the Lens | the app: radar, camera and AR | |
+| guardian | the Trailmate currently carrying an Unseenie | custody contract |
+
+The story is told once on first launch (five short animated scenes, `js/views/intro.js`) and can be replayed from **Profile → How it works → Replay the story**. All copy and vocabulary lives in `js/lore.js`; category labels come from `ENTITY_CATEGORIES` in `api/config.php`. The data model keeps the generic names (`entity`, `companion`, `treasure`) so the story can be re-skinned without touching gameplay.
+
 ## Quick start
 
 ```bash

@@ -10,6 +10,8 @@ import { drawEntity } from './art/index.js';
 import { app, on, emit, look } from './state.js';
 import { $, $$, h, toast, fmtDist, compassWord, closeSheet, closeModal, sheetOpen, vibrate, icon, timeAgo, chip } from './ui.js';
 import { transportEstimate } from './economy.js';
+import { showIntro, introSeen } from './views/intro.js';
+import { STRINGS } from './lore.js';
 import { openDiscovery, refreshDiscovery } from './views/discover.js';
 import { renderCarry, openRelease, requote } from './views/carry.js';
 import { renderStudio } from './views/create.js';
@@ -89,9 +91,10 @@ async function start() {
   setInterval(tick, 1000);
   requestAnimationFrame(loop);
 
-  if (hello.isNew) {
-    setTimeout(() => toast("Welcome! Find something nearby, accept custody, carry it somewhere new and release it. That's how you earn points to create your own.", 'info', 7000), 700);
-  }
+  const afterStory = () => {
+    if (hello.isNew) setTimeout(() => toast("Welcome, Trailmate! Find an Unseenie nearby, carry it somewhere new and pass it on. That's how you earn points to bring your own into the world.", 'info', 7000), 500);
+  };
+  if (!introSeen()) showIntro({ onDone: afterStory }); else afterStory();
 }
 
 function startSim() {
@@ -264,7 +267,7 @@ function renderList() {
   const items = app.items.slice(0, 20);
   listArrows = [];
   if (!items.length) {
-    ul.replaceChildren(h('li.empty', null, app.pos ? 'Nothing nearby yet. Walk around, or be the first to create something here.' : 'Waiting for your location…'));
+    ul.replaceChildren(h('li.empty', null, app.pos ? STRINGS.emptyRadar : 'Waiting for your location…'));
     return;
   }
   ul.replaceChildren(...items.map(it => {
@@ -275,7 +278,7 @@ function renderList() {
       icon(it.appearance, 38),
       h('div.main', null,
         h('b', null, it.name, tags ? h('em', null, ' ', tags) : null),
-        h('span', null, it.inRange ? 'Within reach!' : `${fmtDist(it.dist)} ${compassWord(it.brg)} · ${it.category === 'companion' ? 'companion' : it.system ? 'found in the wild' : it.by ? `left by ${it.by}` : timeAgo(it.at)}`)),
+        h('span', null, it.inRange ? 'Within reach!' : `${fmtDist(it.dist)} ${compassWord(it.brg)} · ${it.category === 'companion' ? 'Unseenie' : it.system ? 'found in the wild' : it.by ? `left by ${it.by}` : timeAgo(it.at)}`)),
       arrow);
   }));
   updateHeadingUi();

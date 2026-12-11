@@ -120,10 +120,10 @@ const COMPANION_MESSAGES = [
 // ENTITY_CATEGORIES & ENTITY_APPEARANCES
 // ---------------------------------------------------------------------------
 const ENTITY_CATEGORIES = [
-    'treasure'  => ['label' => 'Treasure',   'cost' => 'basic',     'defaultPolicy' => 'neighborhood', 'policies' => ['relay', 'neighborhood', 'city'],                                  'minXp' => 0,   'blurb' => 'Coins, gems and shiny things.'],
+    'treasure'  => ['label' => 'Glint',      'cost' => 'basic',     'defaultPolicy' => 'neighborhood', 'policies' => ['relay', 'neighborhood', 'city'],                                  'minXp' => 0,   'blurb' => 'Coins, gems and other sparks the Unseenies leave behind.'],
     'message'   => ['label' => 'Message',    'cost' => 'basic',     'defaultPolicy' => 'city',         'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long'],              'minXp' => 0,   'blurb' => 'A note that travels from stranger to stranger.'],
     'challenge' => ['label' => 'Challenge',  'cost' => 'challenge', 'defaultPolicy' => 'neighborhood', 'policies' => ['relay', 'neighborhood', 'city', 'standard'],                      'minXp' => 0,   'blurb' => 'Locked until someone solves your puzzle.', 'requiresChallenge' => true],
-    'companion' => ['label' => 'Companion',  'cost' => 'companion', 'defaultPolicy' => 'standard',     'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long', 'international'], 'minXp' => 0, 'blurb' => 'A named traveler that sees the world through its guardians.'],
+    'companion' => ['label' => 'Unseenie',   'cost' => 'companion', 'defaultPolicy' => 'standard',     'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long', 'international'], 'minXp' => 0, 'blurb' => 'A named Unseenie with a mission, who sees the world through its guardians.'],
     'artifact'  => ['label' => 'Artifact',   'cost' => 'companion', 'defaultPolicy' => 'city',         'policies' => ['neighborhood', 'city', 'standard', 'long', 'international'],      'minXp' => 0,   'blurb' => 'An object with a story worth carrying.'],
     'quest'     => ['label' => 'Quest item', 'cost' => 'quest',     'defaultPolicy' => 'city',         'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long'],              'minXp' => 100, 'blurb' => 'Part of a larger adventure with a route to follow.', 'requiresObjective' => true],
 ];

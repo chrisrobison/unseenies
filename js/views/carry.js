@@ -16,8 +16,8 @@ export function renderCarry() {
   $('#carry-count').textContent = `${held.length} of ${app.player?.maxContracts ?? 3} slots used`;
   list.replaceChildren(...[
     ...(held.length ? held.map(card) : [h('div.empty-card', null,
-      h('b', null, "You're not looking after anything right now."),
-      h('p.sub', null, 'Find something on the radar, accept custody, carry it somewhere new and release it. That is how you earn points.'))]),
+      h('b', null, "You're not looking after anyone right now."),
+      h('p.sub', null, 'Open the Lens, find an Unseenie that needs a lift, carry it somewhere new and pass it on. That is how you earn points.'))]),
     stash.length ? stashSection(stash) : null,
   ].filter(Boolean));
 }
@@ -91,7 +91,7 @@ export function openRelease(e) {
     quoteBox,
     e.objectives?.length ? h('section', null, h('h3', null, 'Mission'), objectivesList(e.objectives)) : null,
     h('section', null, h('h3', null, e.category === 'companion' ? 'Diary entry' : 'Note'), diary),
-    h('section', null, h('h3', null, 'Challenge for the next player'), challenge.el),
+    h('section', null, h('h3', null, 'Challenge for the next Trailmate'), challenge.el),
     h('label.toggle', null, follow, 'Follow its journey after you let go'),
     h('div.row.wrap.actions', null, releaseBtn, surrenderBtn),
   );

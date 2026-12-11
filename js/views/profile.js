@@ -5,6 +5,8 @@ import { levelProgress } from '../economy.js';
 import { openPassport } from './discover.js';
 import { store } from '../api.js';
 import { sfx } from '../sound.js';
+import { STRINGS, MOTTO } from '../lore.js';
+import { showIntro } from './intro.js';
 
 let codeVisible = false;
 
@@ -38,7 +40,7 @@ export async function renderProfile() {
     h('div.points-card', null, h('div', null, h('small', null, 'SPENDABLE POINTS'), h('b', null, p.points)),
       h('p.sub', null, 'Earned by carrying things for other people and advancing their missions. Spent in the creation studio. XP never goes down.')),
     h('div.stats', null,
-      stat(s.legsCompleted ?? 0, 'legs completed'), stat(fmtDist(s.distanceM ?? 0), 'carried'), stat(s.entitiesHelped ?? 0, 'entities helped'),
+      stat(s.legsCompleted ?? 0, 'legs completed'), stat(fmtDist(s.distanceM ?? 0), 'carried'), stat(s.entitiesHelped ?? 0, 'Unseenies helped'),
       stat(s.created ?? 0, 'created'), stat(s.surrendered ?? 0, 'surrendered'), stat(s.expired ?? 0, 'expired'),
       stat(`${p.activeContracts}/${p.maxContracts}`, 'carrying now'), stat(s.following ?? 0, 'following'), stat(s.pointsEarned ?? 0, 'points earned')),
     creations.length ? h('section', null, h('h3', null, 'Your creations'),
@@ -64,7 +66,8 @@ export async function renderProfile() {
       h('label.toggle', null, sound, 'Sound effects'),
       h('p.sub', null, app.sim ? 'Simulator: a separate test world. Nothing here affects the real game.' : sensorText())),
     h('section', null, h('h3', null, 'How it works'),
-      h('p.sub', null, "You don't own what you find. You become its guardian for a while. Carry it at least the required distance before the deadline, then release it somewhere new. Points come from completed transport legs and mission progress, never from just picking things up. Spend them to create your own treasures, messages and traveling companions. The goal is to leave the world more interesting than you found it.")),
+      h('p.sub', null, STRINGS.howItWorks + ' ' + MOTTO),
+      h('button.btn', { onclick: () => showIntro() }, 'Replay the story'))
   ));
 }
 

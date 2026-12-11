@@ -1,7 +1,7 @@
 {
   "name": "Unseenies",
   "short_name": "Unseenies",
-  "description": "Catch, carry and release treasures, messages and traveling companions around the real world.",
+  "description": "They were always here, unseen. See the Unseenies through the Lens, carry them somewhere new, and pass them on.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

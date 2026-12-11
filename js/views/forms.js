@@ -92,9 +92,9 @@ export function challengeForm({ required = false } = {}) {
   const clue = h('input', { maxlength: String(L.promptMax), placeholder: 'Clue: e.g. "Visit the bench under the big cypress first"' });
   const panes = {
     none: h('p.sub', null, 'Anyone who finds it can collect it.'),
-    riddle: h('div.stack', null, prompt, answers, hint, h('small.sub', null, 'Answers are checked ignoring case, punctuation and a leading "the/a/an". Never shown to players.')),
+    riddle: h('div.stack', null, prompt, answers, hint, h('small.sub', null, 'Answers are checked ignoring case, punctuation and a leading "the/a/an". Never shown to Trailmates.')),
     choice: h('div.stack', null, h('textarea', { rows: 2, maxlength: String(L.promptMax), placeholder: 'Which bridge is painted International Orange?', oninput: e => { prompt.value = e.target.value; } }), ...choices, correct),
-    location: h('div.stack', null, h('small.sub', null, 'The next player must visit this place before they can collect it.'), place.el, h('div.row', null, h('span', null, 'Within'), radius, h('span', null, 'm')), clue),
+    location: h('div.stack', null, h('small.sub', null, 'The next Trailmate must visit this place before they can collect it.'), place.el, h('div.row', null, h('span', null, 'Within'), radius, h('span', null, 'm')), clue),
   };
   const types = Object.fromEntries(Object.entries(app.cfg.challengeTypes).map(([k, v]) => [k, v.label]));
   const sel = h('div.seg.small', null, Object.entries(required ? types : { none: 'None', ...types }).map(([k, t]) => h(`button${k === type ? '.on' : ''}`, { type: 'button', onclick: e => {
