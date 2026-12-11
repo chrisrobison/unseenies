@@ -18,12 +18,22 @@ export const store = {
   json(k, fallback) { try { return JSON.parse(this.get(k)) ?? fallback; } catch { return fallback; } },
 };
 
+// One-time rename migration: carry the pre-rename "gemdrop.*" keys over so nobody is logged out.
+try {
+  for (const k of Object.keys(localStorage)) {
+    if (!k.startsWith('gemdrop.')) continue;
+    const nk = 'unseenies.' + k.slice('gemdrop.'.length);
+    if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+    localStorage.removeItem(k);
+  }
+} catch { /* private mode */ }
+
 const uuid = () => (crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')).replace(/-/g, '');
 
 export class Api {
   constructor(env = 'live') {
     this.env = env;
-    this.tokenKey = env === 'sim' ? 'gemdrop.sim.token' : 'gemdrop.token';
+    this.tokenKey = env === 'sim' ? 'unseenies.sim.token' : 'unseenies.token';
     this.token = store.get(this.tokenKey);
   }
 
@@ -32,7 +42,7 @@ export class Api {
   async call(action, body = {}, { token = this.token, retry = 0 } = {}) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['X-Token'] = token;
-    if (this.env === 'sim') headers['X-GemDrop-Env'] = 'sim';
+    if (this.env === 'sim') headers['X-Unseenies-Env'] = 'sim';
     let res;
     try {
       res = await fetch(`${ENDPOINT}?action=${encodeURIComponent(action)}`, { method: 'POST', headers, body: JSON.stringify(body), cache: 'no-store' });

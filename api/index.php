@@ -1,7 +1,7 @@
 <?php
 /**
- * GemDrop API — one endpoint, JSON in / JSON out.
- *   POST api/index.php?action=ACTION   X-Token: PLAYER_TOKEN   [X-GemDrop-Env: sim]
+ * Unseenies API — one endpoint, JSON in / JSON out.
+ *   POST api/index.php?action=ACTION   X-Token: PLAYER_TOKEN   [X-Unseenies-Env: sim]
  * See api/lib/router.php for the action list and README.md for documentation.
  */
 declare(strict_types=1);
@@ -19,7 +19,7 @@ header('Referrer-Policy: no-referrer');
     (string)file_get_contents('php://input'),
     [
         'token' => (string)($_SERVER['HTTP_X_TOKEN'] ?? ''),
-        'env'   => (string)($_SERVER['HTTP_X_GEMDROP_ENV'] ?? 'live'),
+        'env'   => (string)($_SERVER['HTTP_X_UNSEENIES_ENV'] ?? 'live'),
         'admin' => (string)($_SERVER['HTTP_X_ADMIN_TOKEN'] ?? ''),
         'ip'    => (string)($_SERVER['REMOTE_ADDR'] ?? ''),
     ]

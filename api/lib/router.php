@@ -95,7 +95,7 @@ function api_handle(string $method, string $action, string $raw, array $h): arra
     } catch (ApiError $e) {
         return [$e->status, ['ok' => false, 'error' => $e->getMessage(), 'code' => $e->kind] + $e->extra];
     } catch (Throwable $e) {
-        error_log('[gemdrop] ' . $e);
+        error_log('[unseenies] ' . $e);
         return [500, ['ok' => false, 'error' => DEBUG ? get_class($e) . ': ' . $e->getMessage() : 'Server error', 'code' => 'server']];
     }
 }

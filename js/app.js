@@ -1,4 +1,4 @@
-// GemDrop 2.0 — main controller: boot, GPS/compass, world sync, HUD, views, render loop.
+// Unseenies 2.0 — main controller: boot, GPS/compass, world sync, HUD, views, render loop.
 import { Api, store } from './api.js';
 import { GeoTracker, Compass, distance, bearing, pickupRadius, angleDiff } from './geo.js';
 import { Radar } from './radar.js';
@@ -25,11 +25,11 @@ app.sim = params.has('sim');
 app.api = new Api(app.sim ? 'sim' : 'live');
 app.geo = new GeoTracker();
 app.compass = new Compass();
-app.range = Number(store.get('gemdrop.range')) || 150;
-app.headingUp = store.get('gemdrop.headingUp') !== '0';
+app.range = Number(store.get('unseenies.range')) || 150;
+app.headingUp = store.get('unseenies.headingUp') !== '0';
 app.onItemTap = item => openDiscovery(item);
 app.inRangeIds = new Set();
-window.gemdrop = app;   // handy for poking at state from the console
+window.unseenies = app;   // handy for poking at state from the console
 
 const radar = new Radar($('#radar'), app);
 const ar = new ARView($('#cam'), $('#ar'), app);
@@ -47,7 +47,7 @@ function init() {
   } else if (!window.isSecureContext) {
     splashMsg('Heads up: camera and GPS only work over HTTPS (or on localhost). Try the simulator link below.', true);
   }
-  sfx.muted = store.get('gemdrop.sound') === '0';
+  sfx.muted = store.get('unseenies.sound') === '0';
   wire();
   splashArt();
 }
@@ -98,7 +98,7 @@ function startSim() {
   const [lat, lng] = (params.get('sim') || '').split(',').map(Number);
   const at = Number.isFinite(lat) && Number.isFinite(lng) && (lat || lng) ? { lat, lng } : DEFAULT_SIM;
   app.geo.startSim(at.lat, at.lng);
-  app.geo.setSimSpeed(Number(store.get('gemdrop.sim.speed')) || 50);
+  app.geo.setSimSpeed(Number(store.get('unseenies.sim.speed')) || 50);
   app.compass.setManual(0, 0);
 }
 
@@ -316,14 +316,14 @@ function wire() {
     const b = e.target.closest('button[data-range]');
     if (!b) return;
     app.range = Number(b.dataset.range);
-    store.set('gemdrop.range', app.range);
+    store.set('unseenies.range', app.range);
     markRange();
     maybeFetch(true);
   });
   const ht = $('#heading-toggle');
   const markHeading = () => { ht.classList.toggle('on', app.headingUp); ht.textContent = app.headingUp ? 'Heading up' : 'North up'; };
   markHeading();
-  ht.addEventListener('click', () => { app.headingUp = !app.headingUp; store.set('gemdrop.headingUp', app.headingUp ? '1' : '0'); markHeading(); });
+  ht.addEventListener('click', () => { app.headingUp = !app.headingUp; store.set('unseenies.headingUp', app.headingUp ? '1' : '0'); markHeading(); });
 
   on('player', p => setPlayer(p));
   on('world-changed', () => { refreshInventory(); maybeFetch(true); if (app.view === 'feed') renderFeed(); });

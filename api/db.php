@@ -1,6 +1,6 @@
 <?php
 /**
- * GemDrop — SQLite connection, versioned migrations (PRAGMA user_version) and transactions.
+ * Unseenies — SQLite connection, versioned migrations (PRAGMA user_version) and transactions.
  */
 declare(strict_types=1);
 
@@ -10,8 +10,8 @@ const SCHEMA_VERSION = 2;
 
 function db(): PDO
 {
-    global $GEMDROP_PDO;
-    if ($GEMDROP_PDO instanceof PDO) return $GEMDROP_PDO;
+    global $UNSEENIES_PDO;
+    if ($UNSEENIES_PDO instanceof PDO) return $UNSEENIES_PDO;
 
     $path = Env::$dbPath;
     $dir = dirname($path);
@@ -26,7 +26,7 @@ function db(): PDO
     $pdo->exec('PRAGMA journal_mode = WAL');
     $pdo->exec('PRAGMA synchronous = NORMAL');
     $pdo->exec('PRAGMA foreign_keys = ON');
-    $GEMDROP_PDO = $pdo;
+    $UNSEENIES_PDO = $pdo;
     migrate($pdo);
     return $pdo;
 }
@@ -34,8 +34,8 @@ function db(): PDO
 /** Forget the connection (tests and environment switches). */
 function db_reset(): void
 {
-    global $GEMDROP_PDO;
-    $GEMDROP_PDO = null;
+    global $UNSEENIES_PDO;
+    $UNSEENIES_PDO = null;
 }
 
 function migrate(PDO $pdo, ?int $target = null): void

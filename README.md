@@ -1,6 +1,9 @@
-# GemDrop 2.0 — Catch, Carry & Release
+# Unseenies — Catch, Carry & Release
 
 A persistent, asynchronous, multiplayer, location-based AR game for phones. The real world is full of treasures, messages, artifacts and little **traveling companions**. You don't keep what you find. You become its **guardian** for a while, carry it somewhere new, and release it for the next person.
+
+> **Renamed from GemDrop.** Old `GEMDROP_*` environment variables, `data/gemdrop*.sqlite` database files and `gemdrop.*` browser storage keys are still picked up, so existing installs and logged-in players keep working. New installs should use `UNSEENIES_*`.
+
 
 > **Leave the world more interesting than you found it.**
 >
@@ -15,14 +18,14 @@ A persistent, asynchronous, multiplayer, location-based AR game for phones. The 
 ## Quick start
 
 ```bash
-cd gemdrop
+cd unseenies
 php -S 0.0.0.0:8000 dev-router.php
 ```
 
 - **Desktop / development:** open <http://localhost:8000/?sim>. This is the **simulator**: a completely separate world with its own database, virtual GPS, time travel and test tools. See [Using the simulator](#using-the-simulator).
 - **Phone:** camera, GPS and compass **require HTTPS**. Tunnel your dev server (`cloudflared tunnel --url http://localhost:8000` or `ngrok http 8000`), or deploy (below). Under `php -S`, the live world uses random spawning so there's something to find; production uses curated places.
 
-The databases (`data/gemdrop.sqlite`, `data/gemdrop-sim.sqlite`) are created and migrated automatically on first request.
+The databases (`data/unseenies.sqlite`, `data/unseenies-sim.sqlite`) are created and migrated automatically on first request.
 
 ---
 
@@ -44,7 +47,7 @@ The databases (`data/gemdrop.sqlite`, `data/gemdrop-sim.sqlite`) are created and
 
 The simulator is how you develop and test without traveling. Open `/?sim`.
 
-**Isolation.** The simulator only runs when the **server** allows it (`GEMDROP_SIM`; on by default only under `php -S`). It uses a **separate database** (`GEMDROP_SIM_DB`) and **separate token storage** in the browser. Time travel, grants and teleporting exist only there; the API refuses them in the live world. A client header alone grants nothing.
+**Isolation.** The simulator only runs when the **server** allows it (`UNSEENIES_SIM`; on by default only under `php -S`). It uses a **separate database** (`UNSEENIES_SIM_DB`) and **separate token storage** in the browser. Time travel, grants and teleporting exist only there; the API refuses them in the live world. A client header alone grants nothing.
 
 | To exercise… | Do this |
 |---|---|
@@ -93,7 +96,7 @@ api/lib/challenges.php         ChallengeType registry: riddle, choice, location;
 api/lib/entities.php           summaries, passports, insertion, curated/random spawning, geo-safety
 api/lib/events.php, players.php
 api/actions/*.php              world, custody, create, challenge, social, admin/sim
-bin/gemdrop.php                admin CLI (maintenance, stats, places, reports, moderation)
+bin/unseenies.php                admin CLI (maintenance, stats, places, reports, moderation)
 tests/run.php, http_test.php   test suites (+ fixtures/ with a real v1 database)
 docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 ```
@@ -105,7 +108,7 @@ docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 - **`point_ledger`** is append-only (database triggers block UPDATE/DELETE). Each award has a **unique idempotency key**: `transport:{contract}`, `milestone:{objective}:{index}`, `mission:{entity}`, `challenge:{challenge}`, `expire:{contract}`… The balance moves in the same statement batch, with `CHECK (points >= 0)`.
 - **One active contract per entity** is enforced by a partial UNIQUE index, on top of revision-checked pickups.
 - **Events** go in `item_log` (rebuilt in place from v1 with the same row IDs). Dispatch is synchronous: journey, feed, stats and future storytelling all read from the same rows.
-- **Expiry** runs as a bounded batch on every API call (the caller's own overdue contracts first), and via `php bin/gemdrop.php maintenance` from cron. It works while guardians are offline.
+- **Expiry** runs as a bounded batch on every API call (the caller's own overdue contracts first), and via `php bin/unseenies.php maintenance` from cron. It works while guardians are offline.
 
 ---
 
@@ -146,7 +149,7 @@ docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 | `SPAWN_POLICIES`, `RELEASE_ZONES` | `off` / `curated` / `random` seeding per environment; optional safe-zone-only releases |
 | `ANTI_ABUSE` | capacity, cooldowns, speed/accuracy/fix-age checks, pair/revisit rules, creation & density limits, signup limits |
 
-**Environment variables:** `GEMDROP_DB`, `GEMDROP_SIM_DB`, `GEMDROP_SIM` (enable the simulator; never in production), `GEMDROP_ADMIN_TOKEN` (enables the `stats` endpoint), `GEMDROP_SALT` (IP hashing for signup limits), `GEMDROP_SPAWN_MODE` (override the spawn mode), `GEMDROP_DEBUG=1` (exception messages in 500 responses; development only).
+**Environment variables:** `UNSEENIES_DB`, `UNSEENIES_SIM_DB`, `UNSEENIES_SIM` (enable the simulator; never in production), `UNSEENIES_ADMIN_TOKEN` (enables the `stats` endpoint), `UNSEENIES_SALT` (IP hashing for signup limits), `UNSEENIES_SPAWN_MODE` (override the spawn mode), `UNSEENIES_DEBUG=1` (exception messages in 500 responses; development only).
 
 **Adding a character:** add an entry to `ENTITY_APPEARANCES` (e.g. `'owl' => ['label' => 'Owl', 'art' => 'owl', 'color' => …, 'categories' => ['companion']]`) and `registerArt('owl', (ctx, look, size, t) => { … })` in `js/art/companions.js`. No gameplay code changes.
 
@@ -156,7 +159,7 @@ docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 
 ## API
 
-`POST api/index.php?action=ACTION` with a JSON body; `X-Token: <token>` for players; `X-GemDrop-Env: sim` for the simulator. Responses are `{ok: true, …, player, serverTime, env}` or `{ok: false, error, code, …}`.
+`POST api/index.php?action=ACTION` with a JSON body; `X-Token: <token>` for players; `X-Unseenies-Env: sim` for the simulator. Responses are `{ok: true, …, player, serverTime, env}` or `{ok: false, error, code, …}`.
 
 | Action | Body | Notes |
 |---|---|---|
@@ -198,17 +201,17 @@ Schema version 2 (`PRAGMA user_version`). Fresh databases run migration 1 (the v
 
 1. Copy the folder to the web root. PHP 8.1+ with `pdo_sqlite` (Apache or nginx + php-fpm).
 2. Put the database **outside the web root** and make its directory writable (WAL needs the directory):
-   `GEMDROP_DB=/var/lib/gemdrop/gemdrop.sqlite` (`SetEnv` / php-fpm `env[]`), `chown www-data /var/lib/gemdrop`.
+   `UNSEENIES_DB=/var/lib/unseenies/unseenies.sqlite` (`SetEnv` / php-fpm `env[]`), `chown www-data /var/lib/unseenies`.
 3. Keep private paths private. `.htaccess` files deny `data/`, `api/lib`, `api/actions`, `bin`, `tests` and `docs` on Apache. On nginx:
    ```nginx
-   location ~ ^/gemdrop/(data|api/lib|api/actions|bin|tests|docs)/ { deny all; }
-   location ~ ^/gemdrop/api/(config|db|bootstrap)\.php$ { deny all; }
+   location ~ ^/unseenies/(data|api/lib|api/actions|bin|tests|docs)/ { deny all; }
+   location ~ ^/unseenies/api/(config|db|bootstrap)\.php$ { deny all; }
    ```
 4. **HTTPS** (e.g. Let's Encrypt). Without it the browser won't give the page the camera or GPS.
-5. Leave `GEMDROP_SIM` unset in production (the simulator is then refused), set `GEMDROP_SALT`, and optionally `GEMDROP_ADMIN_TOKEN`.
-6. Cron: `*/5 * * * * php /var/www/gemdrop/bin/gemdrop.php maintenance`
+5. Leave `UNSEENIES_SIM` unset in production (the simulator is then refused), set `UNSEENIES_SALT`, and optionally `UNSEENIES_ADMIN_TOKEN`.
+6. Cron: `*/5 * * * * php /var/www/unseenies/bin/unseenies.php maintenance`
 7. **Seed safe places.** Production spawning is `curated`: things only appear at admin-defined public places. Add parks, plazas and library steps:
-   `php bin/gemdrop.php place:add "Washington Square" 37.8008 -122.4103 25`
+   `php bin/unseenies.php place:add "Washington Square" 37.8008 -122.4103 25`
    To also restrict **releases and creations** to those places, set `RELEASE_ZONES['live'] = 'safe_zones'`.
 
 **Admin CLI** (`--sim` targets the simulator DB): `maintenance`, `stats`, `place:add|list|remove`, `reports`, `entity:show|remove|restore ID-or-CODE`. Three independent unsafe/inappropriate reports hide an entity until reviewed. Two "impossible challenge" reports switch its challenge off.

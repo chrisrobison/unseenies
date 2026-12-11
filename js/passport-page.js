@@ -18,7 +18,7 @@ async function main() {
     const [cfg, ent] = await Promise.all([api.call('config', {}, { token: null }), api.call('entity', { code }, { token: null })]);
     app.cfg = cfg.config;
     app.clockSkew = ent.serverTime - Date.now() / 1000;
-    document.title = `${ent.entity.name} · GemDrop passport`;
+    document.title = `${ent.entity.name} · Unseenies passport`;
     root.replaceChildren(renderPassport(ent.entity, { sim: params.has('sim') }));
   } catch (e) {
     root.replaceChildren(h('p.sub', null, e.message || 'Could not load this passport.'));

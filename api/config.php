@@ -1,6 +1,6 @@
 <?php
 /**
- * GemDrop 2.0 — every tunable value lives here. Treat all numbers as
+ * Unseenies 2.0 — every tunable value lives here. Treat all numbers as
  * experimental defaults; nothing else in the codebase should hardcode them.
  * The public subset is sent to clients by `hello` (see public_config()).
  */
@@ -11,22 +11,33 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_co
 // ---------------------------------------------------------------------------
 // Environments
 // ---------------------------------------------------------------------------
+// Environment variables are UNSEENIES_*; the pre-rename GEMDROP_* names still work.
+function env_var(string $name) {
+    $v = getenv('UNSEENIES_' . $name);
+    return $v !== false ? $v : getenv('GEMDROP_' . $name);
+}
+// Existing installs keep their pre-rename database files until you move them.
+function default_db_file(string $new, string $old): string {
+    $dir = __DIR__ . '/../data/';
+    return !is_file($dir . $new) && is_file($dir . $old) ? $dir . $old : $dir . $new;
+}
+
 // Production database. Point it OUTSIDE the web root in production.
-define('DB_PATH', getenv('GEMDROP_DB') ?: __DIR__ . '/../data/gemdrop.sqlite');
+define('DB_PATH', env_var('DB') ?: default_db_file('unseenies.sqlite', 'gemdrop.sqlite'));
 // The simulator writes to a completely separate database.
-define('SIM_DB_PATH', getenv('GEMDROP_SIM_DB') ?: __DIR__ . '/../data/gemdrop-sim.sqlite');
+define('SIM_DB_PATH', env_var('SIM_DB') ?: default_db_file('unseenies-sim.sqlite', 'gemdrop-sim.sqlite'));
 // Simulator availability is a SERVER decision. Default: on under `php -S` (local dev), off everywhere
-// else unless GEMDROP_SIM=1 (e.g. a staging box). A client header alone can never enable it.
+// else unless UNSEENIES_SIM=1 (e.g. a staging box). A client header alone can never enable it.
 define('SIM_ENABLED', filter_var(
-    getenv('GEMDROP_SIM') !== false ? getenv('GEMDROP_SIM') : (PHP_SAPI === 'cli-server' ? '1' : '0'),
+    env_var('SIM') !== false ? env_var('SIM') : (PHP_SAPI === 'cli-server' ? '1' : '0'),
     FILTER_VALIDATE_BOOLEAN
 ));
 // Token for the `stats` endpoint (header X-Admin-Token). Empty = endpoint disabled (use the CLI).
-define('ADMIN_TOKEN', getenv('GEMDROP_ADMIN_TOKEN') ?: '');
+define('ADMIN_TOKEN', env_var('ADMIN_TOKEN') ?: '');
 // Development only: include exception messages in 500 responses.
-define('DEBUG', getenv('GEMDROP_DEBUG') === '1');
+define('DEBUG', env_var('DEBUG') === '1');
 // Salt for hashing IP addresses used in signup rate limits.
-define('IP_SALT', getenv('GEMDROP_SALT') ?: 'gemdrop-change-this-salt');
+define('IP_SALT', env_var('SALT') ?: 'unseenies-change-this-salt');
 
 // ---------------------------------------------------------------------------
 // ECONOMY

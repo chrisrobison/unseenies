@@ -26,7 +26,7 @@ export async function renderProfile() {
 
   const code = h('code.code', null, codeVisible && app.api.token ? app.api.token.match(/.{1,8}/g).join(' ') : 'Hidden. Tap Show.');
   const restoreInput = h('input', { placeholder: 'Paste a recovery code', autocomplete: 'off' });
-  const sound = h('input', { type: 'checkbox', checked: !sfx.muted, onchange: e => { sfx.muted = !e.target.checked; store.set('gemdrop.sound', e.target.checked ? '1' : '0'); } });
+  const sound = h('input', { type: 'checkbox', checked: !sfx.muted, onchange: e => { sfx.muted = !e.target.checked; store.set('unseenies.sound', e.target.checked ? '1' : '0'); } });
 
   root.replaceChildren(h('div', null,
     h('div.profile-head', null,

@@ -1,6 +1,6 @@
 <?php
 /**
- * GemDrop test suite — in-process, temporary SQLite databases, deterministic clock.
+ * Unseenies test suite — in-process, temporary SQLite databases, deterministic clock.
  *
  *   php tests/run.php            all tests
  *   php tests/run.php custody    only tests whose name contains "custody"
@@ -10,13 +10,13 @@
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-putenv('GEMDROP_SPAWN_MODE=off');   // deterministic world; tests that want seeding place entities themselves
+putenv('UNSEENIES_SPAWN_MODE=off');   // deterministic world; tests that want seeding place entities themselves
 require __DIR__ . '/../api/bootstrap.php';
 
 const HOME = ['lat' => 37.8008, 'lng' => -122.4103];
 const T0 = 1_800_000_000.0;
 $GLOBALS['RESULTS'] = ['pass' => 0, 'fail' => 0, 'failures' => []];
-$GLOBALS['TMP'] = sys_get_temp_dir() . '/gemdrop-tests-' . getmypid();
+$GLOBALS['TMP'] = sys_get_temp_dir() . '/unseenies-tests-' . getmypid();
 @mkdir($GLOBALS['TMP'], 0777, true);
 
 // ---------------------------------------------------------------------------

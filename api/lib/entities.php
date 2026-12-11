@@ -221,7 +221,7 @@ function insert_entity(PDO $pdo, array $e, array $loc, ?int $creatorId, bool $sy
 
 function spawn_mode(): string
 {
-    $override = getenv('GEMDROP_SPAWN_MODE');
+    $override = env_var('SPAWN_MODE');
     if ($override) return $override;
     $mode = SPAWN_POLICIES['modes'][Env::$name] ?? 'off';
     // Local development (`php -S`, e.g. tunnelled to a phone) has no curated places yet: seed randomly.

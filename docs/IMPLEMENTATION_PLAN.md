@@ -1,4 +1,4 @@
-# GemDrop 2.0: implementation plan
+# Unseenies 2.0: implementation plan
 
 Written before implementation. It covers the smallest set of changes to v1 that delivers the Catch, Carry & Release loop, then layers missions, challenges and social circulation onto the same entity/event model.
 
@@ -7,9 +7,9 @@ Written before implementation. It covers the smallest set of changes to v1 that 
 - **Extend, don't replace.** The `items` table remains the entity table (IDs, serials, notes, journeys all survive). `item_log` is rebuilt in place into a structured event log with the same row IDs.
 - **The server is the only authority on points.** The client shows estimates computed from server-provided policy snapshots. Every award, penalty and spend goes through one function (`ledger_apply`) inside the caller's transaction, keyed by a unique idempotency key.
 - **One transaction per state change.** State, events, feed rows and ledger rows commit together (`BEGIN IMMEDIATE`). Mutating requests carry a client `requestId`. It is claimed inside that same transaction, so a duplicate HTTP request replays the stored response and can never apply twice.
-- **No background processes.** Expiry runs as a bounded batch on every API call (plus the caller's own contracts), and as `php bin/gemdrop.php maintenance` for cron.
+- **No background processes.** Expiry runs as a bounded batch on every API call (plus the caller's own contracts), and as `php bin/unseenies.php maintenance` for cron.
 - **Data-driven rules.** All costs, rewards, policies, limits, categories, appearances, objective and challenge types live in `api/config.php`. The public subset is served through `hello`.
-- **Simulation is a different world.** `X-GemDrop-Env: sim` selects a separate SQLite file and is honoured only when the server enables it (`GEMDROP_SIM`, on by default under `php -S` only). Time travel and grants exist only there.
+- **Simulation is a different world.** `X-Unseenies-Env: sim` selects a separate SQLite file and is honoured only when the server enables it (`UNSEENIES_SIM`, on by default under `php -S` only). Time travel and grants exist only there.
 
 ## Code layout (PHP stays API-only)
 
@@ -28,7 +28,7 @@ api/lib/challenges.php   ChallengeType registry (riddle, choice, location), auth
 api/lib/entities.php     public/passport views, creation validation, spawns
 api/lib/players.php      players, levels, signup limits
 api/actions/*.php        one file per area (world, custody, create, challenge, social, admin/sim)
-bin/gemdrop.php          CLI: maintenance, stats, places, reports, remove/restore
+bin/unseenies.php          CLI: maintenance, stats, places, reports, remove/restore
 tests/                   PHP test runner (temp DB, fixed clock) + HTTP concurrency test
 ```
 

@@ -9,15 +9,15 @@ declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 if (!function_exists('curl_multi_init')) { echo "Skipping: the curl extension is not installed.\n"; exit(0); }
-putenv('GEMDROP_SPAWN_MODE=off');
+putenv('UNSEENIES_SPAWN_MODE=off');
 require __DIR__ . '/../api/bootstrap.php';
 
-$tmp = sys_get_temp_dir() . '/gemdrop-http-' . getmypid();
+$tmp = sys_get_temp_dir() . '/unseenies-http-' . getmypid();
 @mkdir($tmp, 0777, true);
 $db = "$tmp/live.sqlite";
 $port = random_int(20000, 40000);
 $root = realpath(__DIR__ . '/..');
-$env = ['GEMDROP_DB' => $db, 'GEMDROP_SIM_DB' => "$tmp/sim.sqlite", 'GEMDROP_SPAWN_MODE' => 'off', 'GEMDROP_SIM' => '0', 'PHP_CLI_SERVER_WORKERS' => '6', 'GEMDROP_DEBUG' => '1', 'PATH' => getenv('PATH')];
+$env = ['UNSEENIES_DB' => $db, 'UNSEENIES_SIM_DB' => "$tmp/sim.sqlite", 'UNSEENIES_SPAWN_MODE' => 'off', 'UNSEENIES_SIM' => '0', 'PHP_CLI_SERVER_WORKERS' => '6', 'UNSEENIES_DEBUG' => '1', 'PATH' => getenv('PATH')];
 $server = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", "$root/dev-router.php"], [1 => ['file', "$tmp/server.log", 'a'], 2 => ['file', "$tmp/server.log", 'a']], $pipes, $root, $env);
 register_shutdown_function(function () use ($server, $tmp) {
     proc_terminate($server, 9);

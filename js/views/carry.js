@@ -49,7 +49,7 @@ function stashSection(stash) {
   const L = app.legacy || { freePlacementsLeft: 0, placementCost: 10 };
   return h('div.stash', null,
     h('h3', null, 'Legacy stash'),
-    h('p.sub', null, `${stash.length} starter items from GemDrop 1.0. Placing one earns nothing; ${L.freePlacementsLeft ? `your next ${L.freePlacementsLeft} placement${L.freePlacementsLeft > 1 ? 's are' : ' is'} free` : `each placement costs ${L.placementCost} points`}.`),
+    h('p.sub', null, `${stash.length} starter items from the original game. Placing one earns nothing; ${L.freePlacementsLeft ? `your next ${L.freePlacementsLeft} placement${L.freePlacementsLeft > 1 ? 's are' : ' is'} free` : `each placement costs ${L.placementCost} points`}.`),
     h('div.stash-grid', null, stash.slice(0, 24).map(e => h('button.stash-item', { title: e.name, onclick: () => openRelease(e) }, icon(e.appearance, 36)))));
 }
 

@@ -5,7 +5,7 @@ import { h, openSheet, toast, busy, fmtDuration } from '../ui.js';
 import { store } from '../api.js';
 import { PRESET_PLACES } from './forms.js';
 
-const PLAYERS_KEY = 'gemdrop.sim.players';
+const PLAYERS_KEY = 'unseenies.sim.players';
 export const simPlayers = () => store.json(PLAYERS_KEY, []);
 
 export function rememberSimPlayer(token, name) {

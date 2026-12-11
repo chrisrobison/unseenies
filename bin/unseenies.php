@@ -1,16 +1,16 @@
 <?php
 /**
- * GemDrop admin CLI.
+ * Unseenies admin CLI.
  *
- *   php bin/gemdrop.php maintenance            expire overdue contracts, sweep (cron: every 5 minutes)
- *   php bin/gemdrop.php stats                  economy & circulation report (JSON)
- *   php bin/gemdrop.php place:add "Name" LAT LNG [RADIUS_M] [--no-spawn] [--no-safe]
- *   php bin/gemdrop.php place:list
- *   php bin/gemdrop.php place:remove ID
- *   php bin/gemdrop.php reports                open reports
- *   php bin/gemdrop.php entity:show ID|CODE
- *   php bin/gemdrop.php entity:remove ID|CODE [reason]    take an entity out of the world (contracts cancelled, no penalty)
- *   php bin/gemdrop.php entity:restore ID|CODE            unhide / un-remove
+ *   php bin/unseenies.php maintenance            expire overdue contracts, sweep (cron: every 5 minutes)
+ *   php bin/unseenies.php stats                  economy & circulation report (JSON)
+ *   php bin/unseenies.php place:add "Name" LAT LNG [RADIUS_M] [--no-spawn] [--no-safe]
+ *   php bin/unseenies.php place:list
+ *   php bin/unseenies.php place:remove ID
+ *   php bin/unseenies.php reports                open reports
+ *   php bin/unseenies.php entity:show ID|CODE
+ *   php bin/unseenies.php entity:remove ID|CODE [reason]    take an entity out of the world (contracts cancelled, no penalty)
+ *   php bin/unseenies.php entity:restore ID|CODE            unhide / un-remove
  *
  * Add --sim to any command to operate on the simulator database instead.
  */
