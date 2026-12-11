@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#1b3358"/>
+      <stop offset="1" stop-color="#070b14"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff2e55" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff2e55" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="270" r="200" fill="url(#glow)"/>
+  <g transform="translate(256 270) scale(150)" stroke="#fff" stroke-opacity=".35" stroke-width=".02" stroke-linejoin="round">
+    <path d="M-1 -.12 L-.5 -.52 L-.25 -.12Z" fill="#ff8aa0"/>
+    <path d="M-.5 -.52 L-.25 -.12 L0 -.52Z" fill="#ff4d6d"/>
+    <path d="M-.25 -.12 L0 -.52 L.25 -.12Z" fill="#ff7590"/>
+    <path d="M0 -.52 L.25 -.12 L.5 -.52Z" fill="#f22a4f"/>
+    <path d="M.25 -.12 L.5 -.52 L1 -.12Z" fill="#ff6080"/>
+    <path d="M-1 -.12 L-.25 -.12 L0 .86Z" fill="#d61f43"/>
+    <path d="M-.25 -.12 L.25 -.12 L0 .86Z" fill="#ff5272"/>
+    <path d="M.25 -.12 L1 -.12 L0 .86Z" fill="#a8122f"/>
+  </g>
+</svg>

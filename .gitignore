@@ -1,0 +1,7 @@
+# Runtime databases and secrets (keep data/.htaccess and test fixtures)
+data/*
+!data/.htaccess
+*.sqlite-wal
+*.sqlite-shm
+.DS_Store
+.env

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#070b14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GemDrop">
+  <title>GemDrop — Catch, Carry &amp; Release</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<!-- ============ Splash ============ -->
+<div id="splash">
+  <canvas id="splash-art" aria-hidden="true"></canvas>
+  <h1>Gem<span>Drop</span></h1>
+  <p class="tagline">The city is full of treasures, messages and little travelers who need help getting somewhere. Pick one up, carry it onward, let it go.</p>
+  <p class="motto">Leave the world more interesting than you found it.</p>
+  <ul class="perms">
+    <li><b>Location</b> — to know where things are and how far you carried them</li>
+    <li><b>Camera</b> — to spot them around you</li>
+    <li><b>Motion</b> — the compass, so the camera view lines up</li>
+  </ul>
+  <p id="env-note" class="env-note" hidden>🧪 Simulator: a separate test world with its own database. Nothing here affects the real game.</p>
+  <button id="start-btn" class="btn primary big">Start exploring</button>
+  <p id="splash-msg" class="msg" role="status"></p>
+  <a href="?sim" id="sim-link">Try it on a desktop with the simulator</a>
+</div>
+
+<!-- ============ Game ============ -->
+<main id="game" hidden>
+  <header class="hud">
+    <div id="hud-gps" class="pill"><i class="dot"></i><span>GPS…</span></div>
+    <button id="hud-points" class="pill points" title="Your profile"><i class="gem-mini"></i><b>0</b><small>Lv 1</small></button>
+    <div id="hud-heading" class="pill">—</div>
+  </header>
+
+  <section id="view-radar" class="view">
+    <div class="radar-wrap">
+      <canvas id="radar" aria-label="Radar of nearby entities"></canvas>
+      <div id="gps-wait" class="overlay-msg">Finding you…</div>
+    </div>
+    <div class="radar-controls">
+      <div class="seg" id="range-seg">
+        <button data-range="50">50 m</button>
+        <button data-range="150">150 m</button>
+        <button data-range="500">500 m</button>
+        <button data-range="2000">2 km</button>
+      </div>
+      <button id="heading-toggle" class="chip-btn">Heading up</button>
+      <button id="sim-btn" class="chip-btn sim" hidden>🧪 Sim tools</button>
+    </div>
+    <ul id="nearby-list" class="list"></ul>
+  </section>
+
+  <section id="view-ar" class="view" hidden>
+    <video id="cam" playsinline muted autoplay></video>
+    <canvas id="ar" aria-label="Camera view"></canvas>
+  </section>
+
+  <section id="view-carry" class="view scroll" hidden>
+    <h2>Carrying</h2>
+    <p class="sub" id="carry-count"></p>
+    <div id="carry-list"></div>
+  </section>
+
+  <section id="view-create" class="view scroll" hidden>
+    <div id="studio"></div>
+  </section>
+
+  <section id="view-feed" class="view scroll" hidden>
+    <div id="feed-root"></div>
+  </section>
+
+  <section id="view-me" class="view scroll" hidden>
+    <div id="profile-root"></div>
+  </section>
+
+  <button id="action-btn" hidden></button>
+  <div id="sim-badge" hidden>SIMULATOR · tap the radar to walk</div>
+
+  <nav class="tabs">
+    <button data-view="radar" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>Radar
+    </button>
+    <button data-view="ar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 8h3.5l2-3h6l2 3h3.5v11.5h-17z"/><circle cx="12" cy="13.2" r="3.6"/></svg>Camera
+    </button>
+    <button data-view="create" id="create-tab" aria-label="Creation studio"><span>✦</span><small>Create</small></button>
+    <button data-view="carry">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8.5h14l-1.2 11.5H6.2z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg>Carrying<i id="carry-badge" class="badge" hidden></i>
+    </button>
+    <button data-view="feed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="2"/></svg>Activity
+    </button>
+  </nav>
+</main>
+
+<!-- ============ Shared sheet & modal ============ -->
+<div id="sheet" class="sheet-wrap" hidden>
+  <div class="sheet" role="dialog">
+    <div class="sheet-top"><div class="grab"></div><button id="sheet-close" aria-label="Close">✕</button></div>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+<div id="modal" class="modal" hidden><div class="modal-card" id="modal-body" role="dialog"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+</body>
+</html>
