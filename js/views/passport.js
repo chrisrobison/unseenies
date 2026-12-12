@@ -1,7 +1,7 @@
 // Entity passport: identity, mission, journey map, resting places, timeline, guardians.
 // Used both in-app (sheet) and on the public passport.html page.
-import { h, fmtDist, fmtDuration, timeAgo, progressBar, chip, categoryLabel, toast } from '../ui.js';
-import { look } from '../state.js';
+import { h, icon, fmtDist, fmtDuration, timeAgo, progressBar, chip, categoryLabel, toast } from '../ui.js';
+import { look, app } from '../state.js';
 import { drawEntity } from '../art/index.js';
 
 export function passportUrl(code, sim = false) {
@@ -11,18 +11,49 @@ export function passportUrl(code, sim = false) {
 }
 
 /** An animated canvas of an entity (stops itself when removed from the DOM). */
-export function liveArt(appearance, px = 110, opts = {}) {
+export function liveArt(what, px = 110, opts = {}) {
   const c = h('canvas.live-art', { width: px * 2, height: px * 2, style: { width: `${px}px`, height: `${px}px` } });
   const ctx = c.getContext('2d');
   ctx.scale(2, 2);
   const frame = ts => {
     if (!c.isConnected && ts > 2000) return;
     ctx.clearRect(0, 0, px, px);
-    drawEntity(ctx, look(appearance), px / 2, px / 2, px * 0.62, ts / 1000, { glow: true, ...opts });
+    drawEntity(ctx, look(what), px / 2, px / 2, px * 0.62, ts / 1000, { glow: true, ...opts });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   return c;
+}
+
+const PATTERN_TEXT = { plain: null, spots: 'spotted', stripes: 'striped', freckles: 'freckled' };
+const ACCESSORY_TEXT = { none: null, scarf: 'wears a scarf', hat: 'wears a hat', bow: 'wears a bow', goggles: 'wears goggles' };
+const GENE_NAME = { species: 'its shape', color: 'its colour', accent: 'its accent colour', pattern: 'its pattern', accessory: 'its style',
+                    temperament: 'its temperament', glintKind: 'the Glints it leaves', glintSize: 'how much it leaves', hardiness: 'how hardy it is' };
+
+/** What an Unseenie is like: temperament, the Glints it leaves, and anything unusual about its genes. */
+export function traitsSection(g) {
+  const lab = g.labels || {};
+  const t = [lab.temperament, lab.temperament2].filter(Boolean).join(' & ');
+  const dots = n => '●'.repeat(Math.round(n)) + '○'.repeat(Math.max(0, 5 - Math.round(n)));
+  const looks = [PATTERN_TEXT[g.pattern], ACCESSORY_TEXT[g.accessory]].filter(Boolean).join(', ');
+  const carries = (g.carries || []).map(c => { const [k, v] = c.split(':'); return k === 'glint' ? `${app.cfg?.genetics?.glintKinds?.[v] || v} Glints` : `a ${app.cfg?.genetics?.temperaments?.[v] || v} streak`; });
+  return h('section.traits', null, h('h3', null, 'Personality & genes'),
+    h('div.row.wrap.tight', null, chip(t || 'Unknown temperament'), chip(`Leaves ${lab.glintKind || g.glintKind} Glints`, 'gold'), looks ? chip(looks) : null,
+      ...(g.mutations || []).map(m => chip(`✨ mutation: ${GENE_NAME[m] || m}`, 'ok'))),
+    h('dl.kv', null,
+      h('dt', null, 'Glint yield'), h('dd', null, dots(g.glintSize)),
+      h('dt', null, 'Hardiness'), h('dd', null, dots(g.hardiness)),
+      carries.length ? h('dt', null, 'Might pass on') : null, carries.length ? h('dd', null, carries.join(', ')) : null));
+}
+
+/** Parents, children and generation. */
+export function familySection(l, opts = {}) {
+  const open = r => opts.onOpen ? opts.onOpen(r) : (location.href = passportUrl(r.code, opts.sim));
+  const person = r => h('li', null, h('button.linkish', { onclick: () => open(r) }, icon(r, 36), h('div', null, h('b', null, r.name), h('small', null, r.genome?.labels?.temperament || ''))));
+  if (l.founder && !l.children.length) return h('section', null, h('h3', null, 'Family'), h('p.sub', null, 'A founder: one of the originals, rooted in one place until someone carried it. No parents, no children yet.'));
+  return h('section', null, h('h3', null, `Family · generation ${l.generation}`),
+    l.parents.length ? h('div', null, h('small.sub', null, 'Parents'), h('ul.following', null, l.parents.map(person))) : h('p.sub', null, 'A founder, one of the originals.'),
+    l.children.length ? h('div', null, h('small.sub', null, 'Children'), h('ul.following', null, l.children.map(person))) : null);
 }
 
 export function objectivesList(objectives) {
@@ -114,7 +145,7 @@ export function renderPassport(e, opts = {}) {
 
   return h('div.passport', null,
     h('div.pp-head', null,
-      liveArt(e.appearance, 104),
+      liveArt(e, 104),
       h('div', null,
         h('div.pp-kicker', null, 'PASSPORT · #', e.code),
         h('h2', null, e.name),
@@ -128,6 +159,8 @@ export function renderPassport(e, opts = {}) {
       h('div', null, h('b', null, (e.releases || []).length), h('span', null, 'stops'))),
     h('p.status', null, status),
     e.description ? h('blockquote', null, e.description) : null,
+    e.category === 'unseenie' && e.genome ? traitsSection(e.genome) : null,
+    e.lineage ? familySection(e.lineage, opts) : null,
     e.objectives?.length ? h('section', null, h('h3', null, 'Mission'), objectivesList(e.objectives)) : null,
     e.challenge ? h('section', null, h('h3', null, 'Collection challenge'), challengeSummary(e.challenge)) : null,
     h('section', null, h('h3', null, 'Custody terms'),

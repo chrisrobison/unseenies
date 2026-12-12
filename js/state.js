@@ -20,7 +20,14 @@ const bus = new EventTarget();
 export const on = (name, fn) => bus.addEventListener(name, e => fn(e.detail));
 export const emit = (name, detail) => bus.dispatchEvent(new CustomEvent(name, { detail }));
 
-export const look = key => app.cfg?.appearances?.[key] || { art: 'brilliant', color: '#ffffff', label: key };
+/** An appearance config by key, or (given an entity) that appearance recoloured by the entity's genes. */
+export function look(x) {
+  if (x && typeof x === 'object') {
+    const base = look(x.appearance), g = x.genome;
+    return g ? { ...base, color: g.color || base.color, accent: g.accent || base.accent, pattern: g.pattern, accessory: g.accessory } : base;
+  }
+  return app.cfg?.appearances?.[x] || { art: 'brilliant', color: '#ffffff', label: x };
+}
 export const now = () => Date.now() / 1000 + app.clockSkew;   // server-aligned seconds
 
 /** Current position as API fields (smoothed + raw accuracy + fix age, so the server can judge). */

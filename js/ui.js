@@ -25,8 +25,9 @@ export function h(tag, props = null, ...kids) {
   return el;
 }
 
-export function icon(appearance, px = 40) {
-  return h('img.icon', { src: entityIcon(look(appearance), px), alt: '', width: px, height: px });
+/** `what` is an appearance key or an entity (so genome colours show). */
+export function icon(what, px = 40) {
+  return h('img.icon', { src: entityIcon(look(what), px), alt: '', width: px, height: px });
 }
 
 export function toast(msg, kind = 'info', ms = 3400) {

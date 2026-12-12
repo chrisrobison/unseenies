@@ -150,7 +150,7 @@ export class Radar {
       const fresh = 1 - since / (Math.PI * 2);
       const size = out ? 11 : it.inRange ? 34 : 20 + fresh * 4;
       ctx.globalAlpha = out ? 0.4 : 0.7 + fresh * 0.3;
-      drawEntity(ctx, look(it.appearance), x, y, size, t, { glow: it.inRange || fresh > 0.85, phase: it.id * 0.37 });
+      drawEntity(ctx, look(it), x, y, size, t, { glow: it.inRange || fresh > 0.85, phase: it.id * 0.37 });
       ctx.globalAlpha = 1;
       if (!out && size >= 20) drawBadges(ctx, x, y, size, badgesFor(it));
       if (!out) this.hits.push({ x, y, r: Math.max(size * 0.8, 22), item: it });

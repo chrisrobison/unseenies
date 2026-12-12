@@ -11,7 +11,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_co
 const JOURNEY_EVENTS = [
     'entity.created', 'entity.spawned', 'entity.collected', 'entity.released', 'entity.surrendered',
     'entity.custody_expired', 'challenge.completed', 'objective.progressed', 'objective.milestone_reached',
-    'objective.completed', 'mission.completed', 'entity.removed',
+    'objective.completed', 'mission.completed', 'entity.parented', 'entity.removed',
 ];
 
 function record_event(PDO $pdo, string $type, ?int $itemId, ?int $playerId, array $meta = [], array $opts = []): int

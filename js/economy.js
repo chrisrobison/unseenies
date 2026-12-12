@@ -25,11 +25,13 @@ export function transportEstimate(contract, pos) {
            remaining: contract.deadlineAt - now(), progress: Math.min(1, effective / contract.minDistanceM) };
 }
 
-export function unseenieMessage(fraction) {
-  const msgs = app.cfg?.unseenieMessages || [];
-  let m = msgs[0]?.[1] || '';
-  for (const [from, text] of msgs) if (fraction >= from) m = text;
-  return m;
+/** What an Unseenie says at this point in its custody, in the voice of its temperament (alternating when it has two). */
+export function unseenieMessage(fraction, genome) {
+  const neutral = app.cfg?.unseenieMessages || [];
+  let stage = 0;
+  neutral.forEach(([from], i) => { if (fraction >= from) stage = i; });
+  const t = genome && (stage % 2 === 1 && genome.temperament2 ? genome.temperament2 : genome.temperament);
+  return app.cfg?.genetics?.voices?.[t]?.[stage]?.[1] || neutral[stage]?.[1] || '';
 }
 
 export function levelProgress(p) {

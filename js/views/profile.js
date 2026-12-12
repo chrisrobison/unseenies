@@ -44,7 +44,7 @@ export async function renderProfile() {
       stat(s.created ?? 0, 'created'), stat(s.surrendered ?? 0, 'surrendered'), stat(s.expired ?? 0, 'expired'),
       stat(`${p.activeContracts}/${p.maxContracts}`, 'carrying now'), stat(s.following ?? 0, 'following'), stat(s.pointsEarned ?? 0, 'points earned')),
     creations.length ? h('section', null, h('h3', null, 'Your creations'),
-      h('ul.following', null, creations.map(e => h('li', null, h('button.linkish', { onclick: () => openPassport(e) }, icon(e.appearance, 40),
+      h('ul.following', null, creations.map(e => h('li', null, h('button.linkish', { onclick: () => openPassport(e) }, icon(e, 40),
         h('div', null, h('b', null, e.name), h('small', null, `${e.guardians} guardians · ${fmtDist(e.traveledM)} · ${e.state === 'held' ? 'traveling' : 'resting'}`))))))) : null,
     h('section', null, h('h3', null, 'Point history'),
       data.entries.length ? h('ul.ledger', null, data.entries.map(l => h('li', null,

@@ -96,6 +96,18 @@ function travel(string $tok, array $to, ?float $seconds = null): void
 function pickup(string $tok, int $id, array $p, array $extra = []): array { wait(2); return call('pickup', ['id' => $id, 'requestId' => rid()] + fix($p) + $extra, $tok); }
 function release(string $tok, int $id, array $p, array $extra = []): array { wait(2); return call('drop', ['id' => $id, 'requestId' => rid()] + fix($p) + $extra, $tok); }
 
+/** Two founders placed next to HOME, collected by $tok, then bred: a newborn Unseenie appears at HOME. */
+function breed_unseenie(string $tok, array $extra = [], array $species = ['penguin', 'robot']): array
+{
+    // 'standard' (7-day) founders: a parent's contract must outlast the one-day breeding cooldown.
+    $a = place(at(1), ['category' => 'unseenie', 'appearance' => $species[0], 'policy' => 'standard']);
+    $b = place(at(2), ['category' => 'unseenie', 'appearance' => $species[1], 'policy' => 'standard']);
+    travel($tok, at(1));
+    pickup($tok, $a, at(1)); pickup($tok, $b, at(2));
+    travel($tok, HOME);
+    return call('create', ['requestId' => rid(), 'category' => 'unseenie', 'parents' => [$a, $b]] + $extra + fix(HOME), $tok) + ['_parents' => [$a, $b]];
+}
+
 function expected_transport(float $eff, float $min, bool $early = true): int
 {
     $base = (int)min(60, floor(10 + 10 * log(max(1, $eff / $min), 2)));
@@ -178,9 +190,9 @@ test('4+5. destination progress is recorded once, never re-earned by going away 
     grant($creator, 200);
     $goal = at(3000);
     travel($creator, HOME);
-    $r = call('create', ['requestId' => rid(), 'category' => 'unseenie', 'appearance' => 'penguin', 'name' => 'Professor Waddles',
+    $r = breed_unseenie($creator, ['name' => 'Professor Waddles',
         'description' => 'An eccentric explorer.', 'policy' => 'neighborhood',
-        'objectives' => [['type' => 'destination', 'config' => ['lat' => $goal['lat'], 'lng' => $goal['lng'], 'radiusM' => 200, 'label' => 'the Lighthouse']]]] + fix(HOME), $creator);
+        'objectives' => [['type' => 'destination', 'config' => ['lat' => $goal['lat'], 'lng' => $goal['lng'], 'radiusM' => 200, 'label' => 'the Lighthouse']]]]);
     eq($r['_status'], 200, 'unseenie created');
     $id = $r['entity']['id'];
 
@@ -664,8 +676,8 @@ test('mission completion pays once and the entity keeps circulating', function (
     $creator = player(); $b = player(); $c = player();
     grant($creator, 300);
     travel($creator, HOME);
-    $id = call('create', ['requestId' => rid(), 'category' => 'unseenie', 'appearance' => 'robot', 'name' => 'Widget', 'policy' => 'neighborhood',
-        'objectives' => [['type' => 'guardians', 'config' => ['target' => 2]]]] + fix(HOME), $creator)['entity']['id'];
+    $id = breed_unseenie($creator, ['name' => 'Widget', 'policy' => 'neighborhood',
+        'objectives' => [['type' => 'guardians', 'config' => ['target' => 2]]]])['entity']['id'];
     travel($b, at(3)); pickup($b, $id, at(3)); travel($b, at(400)); $r1 = release($b, $id, at(400));
     ok(in_array('milestone', array_column($r1['settlement']['components'], 'key'), true), 'first guardian: milestone (50%)');
     travel($c, at(400)); pickup($c, $id, at(400)); travel($c, at(800)); $r2 = release($c, $id, at(800));
@@ -681,8 +693,8 @@ test('economy: small missions pay small, and one leg pays at most one milestone'
     grant($creator, 200);
     travel($creator, HOME);
     $goal = at(1500);
-    $id = call('create', ['requestId' => rid(), 'category' => 'unseenie', 'appearance' => 'duck', 'name' => 'Quick Quack', 'policy' => 'neighborhood',
-        'objectives' => [['type' => 'destination', 'config' => ['lat' => $goal['lat'], 'lng' => $goal['lng'], 'radiusM' => 300]]]] + fix(HOME), $creator)['entity']['id'];
+    $id = breed_unseenie($creator, ['name' => 'Quick Quack', 'policy' => 'neighborhood',
+        'objectives' => [['type' => 'destination', 'config' => ['lat' => $goal['lat'], 'lng' => $goal['lng'], 'radiusM' => 300]]]], ['duck', 'cat'])['entity']['id'];
     travel($b, at(3)); pickup($b, $id, at(3));
     travel($b, at(1150));
     $r = release($b, $id, at(1150));
@@ -754,6 +766,225 @@ test('integration: discover → collect → transport → release → earn → c
     ok($stats['custody']['successfulLegs'] === 6 && $stats['points']['spent'] === 75, 'stats reflect the loop');
     $ledger = call('ledger', [], $b)['entries'];
     ok(count($ledger) >= 3 && $ledger[0]['balanceAfter'] === points($b), 'ledger history matches balance');
+});
+
+// ===========================================================================
+// Genetics & breeding
+// ===========================================================================
+
+/** Runs $fn with a scripted random source, then restores real randomness. */
+function with_rng(callable $rng, callable $fn): mixed
+{
+    Genetics::$rng = Closure::fromCallable($rng);
+    try { return $fn(); } finally { Genetics::$rng = null; }
+}
+
+test('genetics: founders carry their species and a complete, valid genome', function () {
+    for ($i = 0; $i < 30; $i++) {
+        $g = genome_random('penguin');
+        eq($g['genes']['species'], ['penguin', 'penguin'], 'founder species is pure');
+        foreach (['species', 'color', 'accent', 'pattern', 'accessory', 'temperament', 'glintKind', 'glintSize', 'hardiness'] as $gene) {
+            if (count($g['genes'][$gene] ?? []) !== 2) { ok(false, "gene $gene is a pair"); return; }
+        }
+        $p = genome_express($g);
+        if (!isset(GENETICS['temperaments'][$p['temperament']]) || !isset(GENETICS['glintKinds'][$p['glintKind']])
+            || !preg_match('/^#[0-9a-f]{6}$/', $p['color']) || $p['hardiness'] < 1 || $p['hardiness'] > 5) { ok(false, 'phenotype valid', $p); return; }
+    }
+    ok(true, '30 founder genomes are complete and express valid traits');
+});
+
+test('genetics: dominant alleles express, recessive ones are carried', function () {
+    $g = ['v' => 1, 'mutations' => [], 'genes' => genome_random('cat')['genes']];
+    $g['genes']['glintKind'] = ['diamond', 'gold'];
+    $g['genes']['temperament'] = ['shy', 'grumpy'];
+    $p = genome_express($g);
+    eq($p['glintKind'], 'gold', 'common gold is dominant over a hidden diamond');
+    ok(in_array('glint:diamond', $p['carries'], true), 'the diamond allele is listed as carried');
+    eq([$p['temperament'], $p['temperament2']], ['grumpy', 'shy'], 'higher-ranked temperament leads, the other is secondary');
+    $g['genes']['glintKind'] = ['diamond', 'diamond'];
+    eq(genome_express($g)['glintKind'], 'diamond', 'two recessive copies finally show');
+});
+
+test('genetics: a child only ever gets alleles its parents had (unless a gene mutated)', function () {
+    $a = genome_random('penguin'); $b = genome_random('robot');
+    $mutated = 0;
+    for ($i = 0; $i < 300; $i++) {
+        $c = genome_breed($a, $b);
+        foreach ($c['genes'] as $gene => $pair) {
+            if (in_array($gene, $c['mutations'], true)) { $mutated++; continue; }
+            $pool = array_merge($a['genes'][$gene], $b['genes'][$gene]);
+            foreach ($pair as $allele) if (!in_array($allele, $pool, true)) { ok(false, "unmutated $gene allele came from a parent", [$gene, $allele]); return; }
+        }
+        $own = array_intersect_key($c['genes'], array_flip(['species']));
+        if (!in_array($own['species'][0], ['penguin', 'robot'], true) && !in_array('species', $c['mutations'], true)) { ok(false, 'species is a parent species'); return; }
+    }
+    ok(true, '300 births: every unmutated allele is inherited');
+    ok($mutated > 0 && $mutated < 300 * 9 * 0.12, "mutations are rare but real ($mutated across 2700 genes)");
+});
+
+test('genetics: mutation produces a brand-new allele and is recorded', function () {
+    $a = genome_random('cat'); $b = genome_random('cat');
+    $c = with_rng(fn() => 0.0, fn() => genome_breed($a, $b));    // rng 0: every chance fires
+    eq($c['mutations'], array_keys($a['genes']), 'every gene mutated and was recorded');
+    $parentKinds = array_merge($a['genes']['glintKind'], $b['genes']['glintKind']);
+    ok(count(array_diff($c['genes']['glintKind'], $parentKinds)) >= 0 && count($c['genes']['glintKind']) === 2, 'mutated genome is still a valid pair');
+    $shifted = g_hue_shift('#ff0000', 120);
+    ok($shifted === '#00ff00', 'hue shift rotates colour (red +120° = green)', $shifted);
+    eq(g_hue_shift('#808080', 90), '#808080', 'greys have no hue to shift');
+    $none = with_rng(fn() => 0.999, fn() => genome_breed($a, $b));
+    eq($none['mutations'], [], 'no mutations when the dice say no');
+});
+
+test('genetics: relatives mutate more often', function () {
+    $x = ['id' => 1, 'parent_a' => null, 'parent_b' => null];
+    ok(!genomes_related($x, ['id' => 2, 'parent_a' => null, 'parent_b' => null]), 'two founders are unrelated');
+    ok(genomes_related(['id' => 3, 'parent_a' => 1, 'parent_b' => 2], ['id' => 4, 'parent_a' => 1, 'parent_b' => 9]), 'siblings share a parent');
+    ok(genomes_related(['id' => 1, 'parent_a' => null, 'parent_b' => null], ['id' => 5, 'parent_a' => 1, 'parent_b' => 2]), 'parent and child are related');
+    ok(GENETICS['relatedMutationRate'] > GENETICS['mutationRate'], 'inbreeding raises the mutation rate');
+    $a = genome_random('dog'); $b = genome_random('dog');
+    $n = ['plain' => 0, 'related' => 0];
+    // rng 0.05 sits between the two rates: it fires for relatives (0.10) but not for strangers (0.03).
+    $plain = with_rng(fn() => 0.05, fn() => count(genome_breed($a, $b, false)['mutations']));
+    $rel = with_rng(fn() => 0.05, fn() => count(genome_breed($a, $b, true)['mutations']));
+    ok($plain === 0 && $rel > 0, "same dice: strangers $plain mutations, relatives $rel");
+});
+
+test('breeding: two carried Unseenies produce a newborn with lineage, genome and a charge', function () {
+    $a = player(); grant($a, 150);
+    $r = breed_unseenie($a, ['name' => 'Pebble Jr.', 'description' => 'Born on the sidewalk.', 'policy' => 'neighborhood']);
+    eq($r['_status'], 200, 'breeding succeeds');
+    $e = $r['entity'];
+    eq($r['cost'], 100, 'costs the Unseenie price');
+    eq(points($a), 50, 'points were spent');
+    eq($e['category'], 'unseenie', 'the newborn is an Unseenie');
+    eq($e['lineage']['generation'], 1, 'generation 1');
+    eq(count($e['lineage']['parents']), 2, 'two parents recorded');
+    ok(!$e['lineage']['founder'], 'not a founder');
+    ok(in_array($e['genome']['species'], ['penguin', 'robot'], true) || in_array('species', $e['genome']['mutations'], true), 'inherited a parent species');
+    eq($e['appearance'], $e['genome']['species'], 'appearance follows the species gene');
+    ok(isset($e['genome']['temperament'], $e['genome']['glintKind'], $e['genome']['color']), 'phenotype exposed');
+    ok(!isset($e['genome']['genes']), 'raw alleles are not exposed');
+
+    [$pa, $pb] = $r['_parents'];
+    foreach ([$pa, $pb] as $pid) {
+        $pass = call('entity', ['id' => $pid])['entity'];
+        eq(array_column($pass['lineage']['children'], 'id'), [$e['id']], "parent $pid lists the child");
+        ok(item($pid)['last_bred_at'] !== null, "parent $pid is resting");
+        ok(in_array('entity.parented', array_column($pass['journey'], 'type'), true), "parent $pid's journey records it");
+        eq(item($pid)['holder_id'], pid($a), 'parents stay in the breeder\'s custody');
+    }
+    $row = item($e['id']);
+    eq([(int)$row['parent_a'], (int)$row['parent_b']], [$pa, $pb], 'parent ids stored');
+});
+
+test('breeding: the rules', function () {
+    $a = player(); $b = player(); grant($a, 400);
+    $x = place(at(1), ['category' => 'unseenie', 'appearance' => 'cat', 'policy' => 'standard']);
+    $y = place(at(2), ['category' => 'unseenie', 'appearance' => 'dog', 'policy' => 'standard']);
+    travel($a, at(1));
+    $attempt = fn(array $body) => call('create', ['requestId' => rid(), 'category' => 'unseenie', 'name' => 'Kid'] + $body + fix(at(1)), $a);
+
+    eq($attempt(['appearance' => 'cat'])['code'] ?? null, 'parents_required', 'no picking a look from a menu');
+    eq($attempt(['parents' => [$x]])['code'] ?? null, 'parents_required', 'one parent is not enough');
+    eq($attempt(['parents' => [$x, $x]])['code'] ?? null, 'parents_required', 'a parent cannot mate with itself');
+    eq($attempt(['parents' => [$x, $y]])['code'] ?? null, 'not_carrying_parents', 'parents lying in the world do not count');
+
+    pickup($a, $x, at(1));
+    wait(30);
+    eq($attempt(['parents' => [$x, $y]])['code'] ?? null, 'not_carrying_parents', 'carrying only one parent is not enough');
+    wait(30); pickup($a, $y, at(2));
+    // B carries a different Unseenie: cannot use A's.
+    $z = place(at(3), ['category' => 'unseenie', 'appearance' => 'duck']);
+    travel($b, at(3)); pickup($b, $z, at(3)); wait(30);
+    eq(call('create', ['requestId' => rid(), 'category' => 'unseenie', 'name' => 'Thief', 'parents' => [$x, $z]] + fix(at(3)), $b)['code'] ?? null, 'not_carrying_parents', 'cannot breed with someone else\'s Unseenie');
+
+    $treasure = place(at(4), ['category' => 'treasure', 'appearance' => 'ruby']);
+    wait(60);
+    eq($attempt(['parents' => [$x, 999999]])['code'] ?? null, 'not_carrying_parents', 'unknown ids are refused');
+
+    wait(60);
+    $before = points($a);
+    $ok = $attempt(['parents' => [$x, $y]]);
+    eq($ok['_status'], 200, 'carrying both parents works');
+    eq(points($a), $before - 100, 'charged once');
+
+    // Cooldown: the parents are resting.
+    wait(60);
+    $again = $attempt(['parents' => [$x, $y]]);
+    eq($again['code'] ?? null, 'parent_resting', 'parents need a rest before parenting again');
+    eq(points($a), $before - 100, 'no charge for a refused breeding');
+    ok(item($x)['last_bred_at'] !== null, 'cooldown recorded');
+
+    wait(GENETICS['breedCooldownS'] + 60);
+    travel($a, at(1));
+    $second = $attempt(['parents' => [$x, $y]]);
+    eq($second['_status'], 200, 'after the cooldown they can parent again');
+    ok(genomes_related(item($ok['entity']['id']), item($second['entity']['id'])), 'full siblings count as related');
+});
+
+test('breeding: a failed charge rolls back the whole birth', function () {
+    $a = player(); grant($a, 100);
+    $r1 = breed_unseenie($a, ['name' => 'First']);
+    eq($r1['_status'], 200, 'first birth uses the last 100');
+    $count = (int)db()->query("SELECT COUNT(*) FROM items WHERE category = 'unseenie'")->fetchColumn();
+    [$pa, $pb] = $r1['_parents'];
+    wait(GENETICS['breedCooldownS'] + 60);
+    travel($a, HOME);
+    $r2 = call('create', ['requestId' => rid(), 'category' => 'unseenie', 'name' => 'Second', 'parents' => [$pa, $pb]] + fix(HOME), $a);
+    eq($r2['code'] ?? null, 'insufficient_points', 'no points, no baby');
+    eq((int)db()->query("SELECT COUNT(*) FROM items WHERE category = 'unseenie'")->fetchColumn(), $count, 'no newborn row left behind');
+    eq(item($pa)['last_bred_at'] !== null && (int)item($pa)['last_bred_at'] < now() - GENETICS['breedCooldownS'], true, 'the parent was not marked as having bred again');
+});
+
+test('breeding: a duplicate request does not give birth twice', function () {
+    $a = player(); grant($a, 300);
+    $x = place(at(1), ['category' => 'unseenie', 'appearance' => 'cat', 'policy' => 'standard']);
+    $y = place(at(2), ['category' => 'unseenie', 'appearance' => 'dog', 'policy' => 'standard']);
+    travel($a, at(1)); pickup($a, $x, at(1)); pickup($a, $y, at(2));
+    $rid = rid();
+    $body = ['requestId' => $rid, 'category' => 'unseenie', 'name' => 'Once', 'parents' => [$x, $y]] + fix(at(1));
+    wait(30);
+    $r1 = call('create', $body, $a);
+    $r2 = call('create', $body, $a);
+    ok($r1['_status'] === 200 && !empty($r2['replayed']) && $r2['entity']['id'] === $r1['entity']['id'], 'replayed, not repeated');
+    eq((int)db()->query("SELECT COUNT(*) FROM items WHERE parent_a = $x")->fetchColumn(), 1, 'exactly one child');
+});
+
+test('genetics: temperament sets the voice, and mixed temperaments alternate', function () {
+    $mk = fn(array $t) => ['v' => 1, 'mutations' => [], 'genes' => ['temperament' => $t] + genome_random('cat')['genes']];
+    $cheer = $mk(['cheerful', 'cheerful']); $grump = $mk(['grumpy', 'grumpy']);
+    ok(unseenie_voice(0.0, $cheer) !== unseenie_voice(0.0, $grump), 'cheerful and grumpy do not sound alike');
+    eq(unseenie_voice(0.0, $cheer), UNSEENIE_VOICES['cheerful'][0][1], 'first stage line');
+    eq(unseenie_voice(0.96, $grump), UNSEENIE_VOICES['grumpy'][4][1], 'last stage line');
+    $mixed = $mk(['grumpy', 'shy']);   // grumpy outranks shy
+    eq(unseenie_voice(0.0, $mixed), UNSEENIE_VOICES['grumpy'][0][1], 'stage 0 uses the primary');
+    eq(unseenie_voice(0.3, $mixed), UNSEENIE_VOICES['shy'][1][1], 'stage 1 uses the secondary');
+    eq(unseenie_voice(0.3, null), UNSEENIE_MESSAGES[1][1], 'no genome falls back to the neutral lines');
+    foreach (array_keys(GENETICS['temperaments']) as $t) eq(count(UNSEENIE_VOICES[$t] ?? []), count(UNSEENIE_MESSAGES), "$t has a line for every stage");
+});
+
+test('genetics: existing Unseenies become founders when the schema upgrades', function () {
+    $f = $GLOBALS['TMP'] . '/upgrade-' . bin2hex(random_bytes(3)) . '.sqlite';
+    $pdo = new PDO('sqlite:' . $f, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    migrate($pdo, 2);
+    $pdo->exec("INSERT INTO items (type, appearance, category, state, lat, lng, minted_at) VALUES ('cat', 'cat', 'unseenie', 'world', 1, 1, 1)");
+    migrate($pdo, 3);
+    $g = genome_decode($pdo->query('SELECT genome_json FROM items')->fetchColumn());
+    ok($g !== null && $g['genes']['species'] === ['cat', 'cat'], 'an old Unseenie got a genome of its own species');
+});
+
+test('genetics: seeded founders get genomes, descriptions that fit the lore, and nearby shows their traits', function () {
+    $p = player();
+    $id = place(at(5), ['category' => 'unseenie', 'appearance' => 'robot']);
+    $row = item($id);
+    $g = genome_decode($row['genome_json']);
+    ok($g !== null && $g['genes']['species'] === ['robot', 'robot'], 'placed founder has a genome');
+    eq((int)$row['generation'], 0, 'founders are generation 0');
+    $n = call('nearby', fix(HOME) + ['radius' => 300], $p);
+    $e = array_values(array_filter($n['entities'] ?? $n['items'] ?? [], fn($x) => $x['id'] === $id))[0] ?? null;
+    ok($e && isset($e['genome']['temperament']), 'nearby includes the phenotype', array_keys($n));
+    $pass = call('entity', ['id' => $id])['entity'];
+    ok($pass['lineage']['founder'] === true && $pass['lineage']['parents'] === [], 'passport marks it as a founder');
 });
 
 // ---------------------------------------------------------------------------

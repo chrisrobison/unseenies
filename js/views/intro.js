@@ -133,5 +133,42 @@ function relay(ctx, w, hh, t) {
   drawEntity(ctx, who(seg), x, y + bob(t, 0, hh * 0.015), hh * 0.5, t, { phase: seg });
 }
 
-const SCENES = { ghosts, lens, reveal, stuck, relay };
+// An Unseenie adores its human, and the longer it stays with one the dimmer it gets, until it's passed on.
+function love(ctx, w, hh, t) {
+  const x = w / 2, y = hh * 0.58, u = (t * 0.16) % 1;
+  const vitality = 1 - u;
+  const beat = 1 + 0.12 * Math.max(0, Math.sin(t * 5));
+  ctx.fillStyle = `rgba(255,105,140,${0.5 + 0.4 * vitality})`; ctx.font = `${hh * 0.17 * beat}px system-ui`; ctx.textAlign = 'center';
+  ctx.fillText('♥', x, y - hh * 0.38);
+  ctx.globalAlpha = 0.3 + 0.7 * vitality;
+  aura(ctx, x, y, hh * 0.32, vitality);
+  drawEntity(ctx, who(1), x, y + bob(t, 1, hh * 0.02), hh * 0.5, t, { phase: 1 });
+  ctx.globalAlpha = 1;
+  // life-force ring draining, then topping up when it's passed on
+  const r = hh * 0.36;
+  ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  ctx.strokeStyle = `hsl(${40 + 90 * vitality},90%,60%)`;
+  ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * vitality); ctx.stroke();
+}
+
+// A happy Unseenie leaves a Glint behind it as it's carried along.
+function glints(ctx, w, hh, t) {
+  const u = (t * 0.2) % 1, y = hh * 0.5;
+  const x = w * (0.14 + 0.72 * u);
+  ctx.setLineDash([6, 8]); ctx.lineDashOffset = -t * 12; ctx.strokeStyle = 'rgba(57,225,255,.4)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(w * 0.14, y + hh * 0.15); ctx.lineTo(w * 0.86, y + hh * 0.15); ctx.stroke(); ctx.setLineDash([]);
+  [[0.34, 'coin'], [0.52, 'emerald'], [0.7, 'coin']].forEach(([at, kind], k) => {
+    const born = (u * 1) - (at - 0.14) / 0.72;      // time since the Unseenie passed this spot
+    if (born < 0) return;
+    const pop = Math.min(1, born * 7), size = hh * 0.2 * (0.6 + 0.4 * Math.sin(Math.min(1, pop) * Math.PI / 2));
+    ctx.globalAlpha = Math.min(1, pop * 1.5);
+    drawEntity(ctx, look(kind), w * at, y + hh * 0.17 - Math.sin(Math.min(1, pop) * Math.PI) * hh * 0.08, size, t, { glow: true, phase: k });
+  });
+  ctx.globalAlpha = 1;
+  aura(ctx, x, y, hh * 0.3, 1);
+  drawEntity(ctx, who(2), x, y - hh * 0.1 + bob(t, 2, hh * 0.02), hh * 0.46, t, { phase: 2 });
+}
+
+const SCENES = { ghosts, lens, reveal, stuck, love, glints, relay };
 export { TAGLINE };

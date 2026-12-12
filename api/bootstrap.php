@@ -7,5 +7,5 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_co
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/lib/core.php';
 require_once __DIR__ . '/db.php';
-foreach (['events', 'players', 'economy', 'objectives', 'challenges', 'custody', 'entities', 'router'] as $f) require_once __DIR__ . "/lib/$f.php";
+foreach (['events', 'players', 'economy', 'objectives', 'challenges', 'custody', 'genetics', 'entities', 'router'] as $f) require_once __DIR__ . "/lib/$f.php";
 foreach (['world', 'custody', 'create', 'challenge', 'social', 'admin'] as $f) require_once __DIR__ . "/actions/$f.php";

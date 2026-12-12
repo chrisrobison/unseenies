@@ -31,7 +31,7 @@ Nobody knows why, but an Unseenie only moves when someone carries it. The ones p
 | the Lens | the app: radar, camera and AR | |
 | guardian | the Trailmate currently carrying an Unseenie | custody contract |
 
-The story is told once on first launch (five short animated scenes, `js/views/intro.js`) and can be replayed from **Profile → How it works → Replay the story**. All copy and vocabulary lives in `js/lore.js`; category labels come from `ENTITY_CATEGORIES` in `api/config.php`. The data model keeps the generic names (`entity`, `unseenie`, `treasure`) so the story can be re-skinned without touching gameplay.
+The full lore, rules and voice are in [docs/STORY_BIBLE.md](docs/STORY_BIBLE.md). The story is told once on first launch (seven short animated scenes, `js/views/intro.js`) and can be replayed from **Profile → How it works → Replay the story**. All copy and vocabulary lives in `js/lore.js`; category labels come from `ENTITY_CATEGORIES` in `api/config.php`. The data model keeps the generic names (`entity`, `unseenie`, `treasure`) so the story can be re-skinned without touching gameplay.
 
 ## Quick start
 
@@ -56,7 +56,7 @@ The databases (`data/unseenies.sqlite`, `data/unseenies-sim.sqlite`) are created
 5. **Transport.** Carry it at least the policy's minimum distance before the deadline. The **Carrying** tab shows live distance, time left and the estimated reward. A green **Release ✓** button appears once the leg is complete.
 6. **Release.** The release sheet shows the server's reward quote. You can leave a diary entry, set a challenge for the next player, and choose to follow the entity's journey. Points are awarded **only** for completed transport legs and mission progress, never for just picking something up.
 7. **Can't finish?** **Surrender** returns it to where you found it, with no reward and no penalty. If you ignore the deadline, it wanders back on its own and you lose 25 points.
-8. **Create.** Spend points in the **Creation studio** (✦ tab) on your own treasures, messages, challenge drops, Unseenies, artifacts and quest items, with missions and challenges. New accounts start at 0 points and earn their first creation by helping the world's existing entities.
+8. **Create.** Spend points in the **Creation studio** (✦ tab) on messages, challenge drops, artifacts and quest items, with missions and challenges. **Unseenies are bred, not designed:** carry two of them, choose them as parents, and a newborn appears with a mix of their genes (see [Genetics](#genetics-and-breeding)). New accounts start at 0 points and earn their first creation by helping the world's existing entities.
 9. **Follow.** The **Activity** tab tells you when the things you follow travel, meet new guardians, hit milestones or finish their missions. Every entity has a shareable public **passport** (`passport.html?e=CODE`) with its journey map, resting places, timeline and guardians.
 
 ---
@@ -73,7 +73,8 @@ The simulator is how you develop and test without traveling. Open `/?sim`.
 | Multiple players | **Sim tools → + New test player**, then switch between players from the same panel. |
 | A full transport leg | Walk to a seeded item → **Collect** → accept custody → walk 300 m+ → **Sim tools → +1 hour** (legs under 60 s don't pay) → **Release ✓**. |
 | Economy | **Sim tools → +100 / +500 points**, then **Show stats** for circulation, legs, points issued/spent/penalized, and completion rates. The profile (tap the points pill) shows the full ledger. |
-| Creation | ✦ **Create** → pick category, look, name, custody policy, mission, challenge → **Create & place here**. |
+| Creation | ✦ **Create** → pick category, look, name, custody policy, mission, challenge → **Create & place here**. For an Unseenie, collect two first, then pick them as parents. |
+| Breeding | Collect two Unseenies (Sim tools → +100 points first), open ✦ **Create → Unseenie**, choose both parents, name the newborn. Check its passport for traits, generation and family. Parents rest for a day before parenting again. |
 | Missions | Create an Unseenie with "Reach a destination → From here 2 km N". Switch players, collect it, walk north, release, and watch the progress, milestone and creator-bonus lines. Use "Famous place → Tokyo Station" plus ✈ Tokyo for long trips. |
 | Challenges | Add a riddle when creating, switch players, answer it in the discovery sheet. Wrong answers are rate-limited. Location challenges: fly or walk to the place and tap "I'm here". |
 | Deadlines & expiry | Collect something, then **Sim tools → +1 day / +3 days**. The contract expires, the penalty shows in the ledger, and the entity is back at its origin. **Run maintenance** processes everyone's overdue contracts, as cron would. |
@@ -112,6 +113,7 @@ api/lib/custody.php            contracts, expiry, surrender, bounded maintenance
 api/lib/objectives.php         ObjectiveHandler registry: distance, destination, waypoints, regions, guardians, homecoming
 api/lib/challenges.php         ChallengeType registry: riddle, choice, location; authorizations
 api/lib/entities.php           summaries, passports, insertion, curated/random spawning, geo-safety
+api/lib/genetics.php         genomes: gene pairs, inheritance, mutation, phenotype, temperament voices
 api/lib/events.php, players.php
 api/actions/*.php              world, custody, create, challenge, social, admin/sim
 bin/unseenies.php                admin CLI (maintenance, stats, places, reports, moderation)
@@ -161,6 +163,7 @@ docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 |---|---|
 | `ECONOMY`, `CREATION_COSTS`, `REWARD_POLICY`, `SECONDARY_REWARDS`, `LEGACY` | points, costs, every reward/penalty number, bonus caps, v1 grandfathering |
 | `CUSTODY_POLICIES`, `UNSEENIE_MESSAGES` | distance/duration per policy; what Unseenies say as deadlines approach |
+| `GENETICS`, `UNSEENIE_VOICES` | mutation rates, breeding cooldown, temperaments and Glint kinds (rank = dominance, weight = founder frequency), per-temperament voice lines |
 | `ENTITY_CATEGORIES`, `ENTITY_APPEARANCES` | kinds of things, their costs/policies/XP gates; looks (`art` names a JS renderer) |
 | `OBJECTIVE_TYPES`, `MAX_OBJECTIVES_PER_ENTITY`, `MILESTONE_FRACTIONS` | mission engine limits |
 | `CHALLENGE_TYPES`, `CHALLENGE_LIMITS` | puzzle limits, authorization TTL, attempt rate limits, report threshold, max age |
@@ -189,7 +192,7 @@ docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 | `release_quote` | `{id, lat, lng, acc, …}` | authoritative estimate of what a release would pay now |
 | `drop` | `{id, lat, lng, acc, …, note?, challenge?, follow?, requestId}` | releases a **specific** entity and settles the leg; `leg_incomplete` if too short |
 | `surrender` | `{id, requestId}` | back to origin, no reward |
-| `create` | `{category, appearance, name, description, policy, objectives[], challenge?, lat, lng, acc, requestId}` | spends points and places atomically |
+| `create` | `{category, appearance, name, description, policy, objectives[], challenge?, lat, lng, acc, requestId}` | spends points and places atomically. **Unseenies:** send `parents: [idA, idB]` instead of `appearance`; both must be in your custody |
 | `inventory` | — | held entities with contracts; legacy stash allowance |
 | `challenge_answer` | `{id, answer \| choice \| lat/lng}` | → `{solved, authorization}` |
 | `challenge_remove` | `{id}` | challenge creator only |
@@ -207,13 +210,25 @@ Common error codes: `too_far`, `gone`, `stale`, `capacity`, `challenge_required`
 
 ## Data model & migrations
 
-Schema version 2 (`PRAGMA user_version`). Fresh databases run migration 1 (the v1 schema) and then 2, so fresh and upgraded databases follow one code path.
+Schema version 3 (`PRAGMA user_version`). Fresh databases run migrations 1 (the v1 schema), 2 and 3, so fresh and upgraded databases follow one code path. Migration 3 adds `genome_json`, `generation`, `parent_a`, `parent_b` and `last_bred_at` to `items`, and gives any existing Unseenie a founder genome.
 
 - `items` stays the entity table. It gains `category`, `appearance`, `name`, `description`, `custody_policy`, `revision`, `unique_guardians`, `legacy`, `mission_completed_at`, `hidden_at`, `removed_at` and `place_id`. v1 columns keep their IDs and meaning: `minted_by` = creator, `holder_id` = guardian, `dropped_at` = last release, `hops` = pickups, `traveled_m` = displacement over eligible legs.
 - New tables: `custody_contracts`, `objectives`, `challenges` (public/private JSON), `challenge_authorizations`, `challenge_attempts`, `point_ledger`, `entity_guardians`, `entity_encounters`, `entity_followers`, `activity_feed`, `reports`, `places`, `request_log`, `signups`, `meta`.
 - **v1 upgrade:** every player, recovery code, item ID, note and journey row is preserved. Never-placed starter items become a **legacy stash**: no contract, no capacity use, 5 free placements, then 10 points each, never rewarded. Previously collected held items become **active contracts** with origin at their last world spot and a 7-day grace deadline.
 
 ---
+
+## Genetics and breeding
+
+Every Unseenie has a **genome**: a pair of alleles for each gene (species, two colours, pattern, accessory, temperament, Glint kind, Glint size, hardiness). What you see and hear (the *phenotype*) comes from `genome_express()`: dominant alleles show, recessive ones are carried and can reappear in children, colours blend, and temperaments are ranked (a second one speaks on alternating stages of its custody).
+
+- **Founders** are seeded at curated places with random genomes. They are generation 0.
+- **Breeding** (`create` with `category: 'unseenie'` and two `parents`): both parents must be in your custody, not removed, and rested (one-day cooldown after parenting). It costs the Unseenie price, runs in the usual single transaction, and places the newborn where you stand. Parents stay with you.
+- **Inheritance:** per gene the child takes one random allele from each parent. Each gene has a 3% chance to mutate into a new variant (10% if the parents are related, i.e. share a parent). Mutations are recorded on the child.
+- **Lineage:** `parent_a`, `parent_b` and `generation` give every passport a family tree; passports show traits, carried recessives and mutations. Raw alleles are never exposed.
+- **Voice:** temperament picks what an Unseenie says as its custody runs down (`UNSEENIE_VOICES`).
+- Tests swap `Genetics::$rng` for a scripted random source, so births are reproducible.
+- **Not yet built:** pattern/accessory art overlays (they are stored and shown as traits), vitality and fading, and Glints that depend on the genome. See the story bible for the plan.
 
 ## Deploying
 
@@ -239,7 +254,7 @@ Schema version 2 (`PRAGMA user_version`). Fresh databases run migration 1 (the v
 ## Testing
 
 ```bash
-php tests/run.php          # in-process: temp SQLite + deterministic clock (≈200 assertions)
+php tests/run.php          # in-process: temp SQLite + deterministic clock (≈300 assertions)
 php tests/http_test.php    # real concurrency over HTTP (php -S with 6 workers, curl_multi)
 ```
 

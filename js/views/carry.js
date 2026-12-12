@@ -28,10 +28,10 @@ function card(e) {
   const urgent = est && est.fraction > 0.75;
   const remaining = est ? est.remaining : c.deadlineAt - now();
   return h(`div.carry-card${urgent ? '.urgent' : ''}`, null,
-    h('div.cc-head', null, icon(e.appearance, 56),
+    h('div.cc-head', null, icon(e, 56),
       h('div', null, h('b', null, e.name), h('div.row.tight.wrap', null, chip(categoryLabel(e.category)), chip(c.policyLabel), e.challenge ? chip('🔒 protected', 'warn') : null)),
       h('span.status-dot', { class: est?.met ? 'ok' : '', title: est?.met ? 'Transport requirement met' : 'Not far enough yet' }, est?.met ? '✓' : '…')),
-    e.category === 'unseenie' ? h('p.speech.small', null, `“${unseenieMessage(est?.fraction ?? 0)}”`) : null,
+    e.category === 'unseenie' ? h('p.speech.small', null, `“${unseenieMessage(est?.fraction ?? 0, e.genome)}”`) : null,
     e.objectives?.length ? h('p.sub', null, '🎯 ', e.objectives.find(o => o.status !== 'completed')?.title || 'Mission complete', ' · ', e.objectives.find(o => o.status !== 'completed')?.summary || '') : null,
     h('dl.kv', null,
       h('dt', null, 'Distance carried'), h('dd', null, est ? fmtDist(est.effective) : '—'),
@@ -50,7 +50,7 @@ function stashSection(stash) {
   return h('div.stash', null,
     h('h3', null, 'Legacy stash'),
     h('p.sub', null, `${stash.length} starter items from the original game. Placing one earns nothing; ${L.freePlacementsLeft ? `your next ${L.freePlacementsLeft} placement${L.freePlacementsLeft > 1 ? 's are' : ' is'} free` : `each placement costs ${L.placementCost} points`}.`),
-    h('div.stash-grid', null, stash.slice(0, 24).map(e => h('button.stash-item', { title: e.name, onclick: () => openRelease(e) }, icon(e.appearance, 36)))));
+    h('div.stash-grid', null, stash.slice(0, 24).map(e => h('button.stash-item', { title: e.name, onclick: () => openRelease(e) }, icon(e, 36)))));
 }
 
 // --- release workflow ----------------------------------------------------------
@@ -87,7 +87,7 @@ export function openRelease(e) {
   }));
 
   const body = h('div.release', null,
-    h('div.pp-head', null, liveArt(e.appearance, 84), h('div', null, h('div.pp-kicker', null, e.legacy ? 'PLACE' : 'RELEASE'), h('h2', null, e.name), h('p.sub.gps', null, ''))),
+    h('div.pp-head', null, liveArt(e, 84), h('div', null, h('div.pp-kicker', null, e.legacy ? 'PLACE' : 'RELEASE'), h('h2', null, e.name), h('p.sub.gps', null, ''))),
     quoteBox,
     e.objectives?.length ? h('section', null, h('h3', null, 'Mission'), objectivesList(e.objectives)) : null,
     h('section', null, h('h3', null, e.category === 'unseenie' ? 'Diary entry' : 'Note'), diary),
@@ -158,10 +158,10 @@ function showSettlement(e, s, player) {
   vibrate(awarded > 0 ? [30, 50, 30, 50, 120] : 40);
   const leveled = player && app.player && player.level > app.player.level;
   openModal(h('div.reveal.settlement', null,
-    liveArt(e.appearance, 130),
+    liveArt(e, 130),
     h('div.pp-kicker', null, s.eligible ? 'LEG COMPLETE' : 'RELEASED'),
     h('h2', null, awarded > 0 ? `+${awarded} points` : `${e.name} is free`),
-    e.category === 'unseenie' ? h('p.speech', null, `“${unseenieMessage(0.99)}”`) : null,
+    e.category === 'unseenie' ? h('p.speech', null, `“${unseenieMessage(0.99, e.genome)}”`) : null,
     s.missionCompleted ? h('p.big-news', null, `🏆 ${e.name} completed its mission!`) : null,
     s.eligible ? h('ul.breakdown', null, s.components.map(c => h('li', null, h('span', null, c.label), h('b', null, pts(c.awarded), c.capped ? ' (daily cap)' : ''))))
       : h('div.flags', null, (s.flags || []).map(f => h('p.sub', null, f.text))),

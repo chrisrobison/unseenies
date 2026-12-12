@@ -74,18 +74,11 @@ function contract_public(array $c, ?array $item = null): array
         'challengeRewardPending' => $c['challenge_id'] !== null,
         'legacy' => (bool)$c['legacy'],
     ];
-    if ($item && $item['category'] === 'unseenie') $out['unseenieMessage'] = unseenie_message($fraction);
+    if ($item && $item['category'] === 'unseenie') $out['unseenieMessage'] = unseenie_voice($fraction, genome_decode($item['genome_json'] ?? null));
     if ($c['status'] !== 'active') {
         $out += ['settledAt' => (int)$c['settled_at'], 'pointsAwarded' => (int)$c['points_awarded'], 'eligible' => (bool)$c['eligible'], 'effectiveM' => (float)$c['effective_m']];
     }
     return $out;
-}
-
-function unseenie_message(float $fraction): string
-{
-    $msg = UNSEENIE_MESSAGES[0][1];
-    foreach (UNSEENIE_MESSAGES as [$from, $text]) if ($fraction >= $from) $msg = $text;
-    return $msg;
 }
 
 /**

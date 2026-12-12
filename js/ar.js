@@ -150,7 +150,7 @@ export class ARView {
         if (p >= 1) it._dropT = 0;
       }
 
-      drawEntity(ctx, look(it.appearance), x, y, size, t, { glow: it.inRange, phase: it.id * 0.37 });
+      drawEntity(ctx, look(it), x, y, size, t, { glow: it.inRange, phase: it.id * 0.37 });
       if (size >= 28) drawBadges(ctx, x, y, size, badgesFor(it));
       this._label(it, x, y + size * 0.62 + 6, size);
       this.hits.push({ x, y, r: Math.max(size * (it.inRange ? 0.8 : 0.6), 26), item: it });
@@ -240,7 +240,7 @@ export class ARView {
       const rel = angleDiff(it._arB, heading);
       if (Math.abs(rel) > span / 2) continue;
       const x = w / 2 + rel * ppd;
-      ctx.fillStyle = look(it.appearance).accent || look(it.appearance).color || '#fff';
+      ctx.fillStyle = look(it).accent || look(it).color || '#fff';
       ctx.beginPath(); ctx.moveTo(x, y + hgt - 2); ctx.lineTo(x - 4, y + hgt - 9); ctx.lineTo(x + 4, y + hgt - 9); ctx.closePath(); ctx.fill();
     }
     ctx.fillStyle = '#39e1ff';

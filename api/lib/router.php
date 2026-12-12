@@ -127,7 +127,8 @@ function public_config(): array
     foreach (ENTITY_CATEGORIES as $k => $c) {
         $cats[$k] = ['label' => $c['label'], 'blurb' => $c['blurb'], 'costKey' => $c['cost'], 'cost' => CREATION_COSTS[$c['cost']],
                      'defaultPolicy' => $c['defaultPolicy'], 'policies' => $c['policies'], 'minXp' => $c['minXp'],
-                     'requiresChallenge' => !empty($c['requiresChallenge']), 'requiresObjective' => !empty($c['requiresObjective'])];
+                     'requiresChallenge' => !empty($c['requiresChallenge']), 'requiresObjective' => !empty($c['requiresObjective']),
+                     'requiresParents' => !empty($c['requiresParents'])];
     }
     $looks = [];
     foreach (ENTITY_APPEARANCES as $k => $a) {
@@ -143,6 +144,13 @@ function public_config(): array
         'challengeTypes' => CHALLENGE_TYPES,
         'challengeLimits' => array_intersect_key(CHALLENGE_LIMITS, array_flip(['promptMax', 'answerMax', 'hintMax', 'choiceMax', 'authorizationTtlS'])),
         'unseenieMessages' => UNSEENIE_MESSAGES,
+        'genetics' => [
+            'temperaments' => array_map(fn($t) => $t['label'], GENETICS['temperaments']),
+            'glintKinds' => array_map(fn($k) => $k['label'], GENETICS['glintKinds']),
+            'voices' => UNSEENIE_VOICES,
+            'breedCooldownS' => GENETICS['breedCooldownS'],
+            'mutationRate' => GENETICS['mutationRate'],
+        ],
         'legacy' => ['freePlacements' => LEGACY['freePlacements'], 'placementCost' => LEGACY['placementCost']],
         'levelXpScale' => ECONOMY['levelXpScale'],
         'limits' => [

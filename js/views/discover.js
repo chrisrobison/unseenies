@@ -68,7 +68,7 @@ function renderSheet() {
       h('li', null, "Can't make it? You can always surrender it, unrewarded and with no penalty.")));
 
   const body = h('div.discover', null,
-    h('div.pp-head', null, liveArt(s.appearance, 96),
+    h('div.pp-head', null, liveArt(s, 96),
       h('div', null,
         h('h2', null, s.name),
         h('div.row.wrap.tight', null, chip(categoryLabel(s.category)), s.missionDone ? chip('🏆 Mission complete', 'ok') : null, s.metBefore ? chip('Met before') : null, s.createdByMe ? chip('Your creation', 'gold') : null),
@@ -150,10 +150,10 @@ async function accept() {
 function showGuardianReveal(r) {
   const e = r.entity, c = r.contract;
   openModal(h('div.reveal', null,
-    liveArt(e.appearance, 150),
+    liveArt(e, 150),
     h('div.pp-kicker', null, "YOU'RE NOW THE GUARDIAN OF"),
     h('h2', null, e.name),
-    e.category === 'unseenie' ? h('p.speech', null, `“${c.unseenieMessage || unseenieMessage(0)}”`) : null,
+    e.category === 'unseenie' ? h('p.speech', null, `“${c.unseenieMessage || unseenieMessage(0, e.genome)}”`) : null,
     r.note ? h('blockquote', null, `“${r.note}”`, h('small', null, ` — ${r.previousGuardian || 'the last guardian'}`)) : null,
     e.objectives?.length ? objectivesList(e.objectives) : null,
     h('div.terms.compact', null,
@@ -166,7 +166,7 @@ function showGuardianReveal(r) {
 export async function openPassport(p) {
   let data = p;
   if (!data.journey) { try { data = (await app.api.call('entity', { id: p.id })).entity; } catch (e) { toast(e.message, 'error'); return; } }
-  openSheet(renderPassport(data, { sim: app.sim, onFollow: toggleFollow, onReport: report }), { wide: true });
+  openSheet(renderPassport(data, { sim: app.sim, onFollow: toggleFollow, onReport: report, onOpen: r => openPassport(r) }), { wide: true });
 }
 
 export async function toggleFollow(p, follow, btn) {

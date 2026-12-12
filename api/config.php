@@ -117,13 +117,92 @@ const UNSEENIE_MESSAGES = [
 ];
 
 // ---------------------------------------------------------------------------
+// GENETICS: every Unseenie has a genome of gene PAIRS. A child takes one allele from each parent
+// per gene; each gene may mutate. Phenotype (what you see) is derived from the pair.
+// ---------------------------------------------------------------------------
+const GENETICS = [
+    'mutationRate'        => 0.03,   // per gene, per birth
+    'relatedMutationRate' => 0.10,   // parents that share a parent (or are parent and child): odd mutations are likelier
+    'breedCooldownS'      => 86400,  // a parent needs a day before it can parent again
+    // Temperaments: `rank` decides which is expressed first (higher wins); `weight` is how common in founders.
+    'temperaments' => [
+        'curious'  => ['label' => 'Curious',  'rank' => 3, 'weight' => 20],
+        'cheerful' => ['label' => 'Cheerful', 'rank' => 4, 'weight' => 20],
+        'restless' => ['label' => 'Restless', 'rank' => 2, 'weight' => 16],
+        'dreamy'   => ['label' => 'Dreamy',   'rank' => 1, 'weight' => 14],
+        'grumpy'   => ['label' => 'Grumpy',   'rank' => 5, 'weight' => 12],
+        'shy'      => ['label' => 'Shy',      'rank' => 0, 'weight' => 18],
+    ],
+    // Which kind of Glint it leaves behind. Common gold is dominant; rare gems hide as recessive carriers.
+    'glintKinds' => [
+        'gold'     => ['label' => 'Gold',     'rank' => 9, 'weight' => 70],
+        'emerald'  => ['label' => 'Emerald',  'rank' => 5, 'weight' => 10],
+        'amethyst' => ['label' => 'Amethyst', 'rank' => 4, 'weight' => 8],
+        'sapphire' => ['label' => 'Sapphire', 'rank' => 3, 'weight' => 6],
+        'ruby'     => ['label' => 'Ruby',     'rank' => 2, 'weight' => 5],
+        'diamond'  => ['label' => 'Diamond',  'rank' => 1, 'weight' => 1],
+    ],
+    'patterns'    => ['plain' => 60, 'spots' => 15, 'stripes' => 15, 'freckles' => 10],
+    'accessories' => ['none' => 55, 'scarf' => 14, 'hat' => 12, 'bow' => 10, 'goggles' => 9],
+    'sizeRange'   => [1, 5],      // glintSize and hardiness: integer alleles, phenotype = mean of the pair
+    'founderHueDriftDeg' => 24,   // founders drift this far from their species' colours
+    'mutationHueShiftDeg' => [20, 60],
+];
+
+// What Unseenies say as their vitality drops, by temperament (fraction of custody elapsed).
+const UNSEENIE_VOICES = [
+    'curious' => [
+        [0.00, 'What is that building? Can we go see?'],
+        [0.25, 'I want to look at everything on this street.'],
+        [0.50, 'There is so much I have not seen yet!'],
+        [0.75, 'I could keep looking forever. Someone else should see this too.'],
+        [0.95, 'Thank you for the view. Pass me on, please?'],
+    ],
+    'cheerful' => [
+        [0.00, 'Today is going to be great!'],
+        [0.25, 'Look at us, out and about!'],
+        [0.50, 'I love it here. Where next?'],
+        [0.75, 'That was the best! Let us find someone to tell.'],
+        [0.95, 'Thank you for everything. Go on, share me!'],
+    ],
+    'restless' => [
+        [0.00, 'Further! There is so much more!'],
+        [0.25, 'Faster? Faster.'],
+        [0.50, 'Is it far enough yet?'],
+        [0.75, 'More, but with someone new.'],
+        [0.95, 'I am getting thin. Hand me on and I will go twice as far.'],
+    ],
+    'dreamy' => [
+        [0.00, 'The light here is a different colour.'],
+        [0.25, 'I am remembering a place I have never been.'],
+        [0.50, 'Everything is humming.'],
+        [0.75, 'I am getting thin. Take me to someone with warm hands.'],
+        [0.95, 'I will drift soon. Thank you for carrying me.'],
+    ],
+    'grumpy' => [
+        [0.00, 'Fine. Walk. I suppose I will look.'],
+        [0.25, 'Not bad. Do not tell anyone I said that.'],
+        [0.50, 'You walk too slowly. Keep going anyway.'],
+        [0.75, 'Do not get used to this. Hand me over.'],
+        [0.95, 'It was fine. It was more than fine. Now put me down.'],
+    ],
+    'shy' => [
+        [0.00, 'Oh. Hello. Thank you for lifting me.'],
+        [0.25, 'Is it all right if I look at the sky?'],
+        [0.50, 'It is nice here. If you do not mind.'],
+        [0.75, 'I think... you should pass me on. Sorry.'],
+        [0.95, 'Thank you. Truly. Someone else is waiting.'],
+    ],
+];
+
+// ---------------------------------------------------------------------------
 // ENTITY_CATEGORIES & ENTITY_APPEARANCES
 // ---------------------------------------------------------------------------
 const ENTITY_CATEGORIES = [
     'treasure'  => ['label' => 'Glint',      'cost' => 'basic',     'defaultPolicy' => 'neighborhood', 'policies' => ['relay', 'neighborhood', 'city'],                                  'minXp' => 0,   'blurb' => 'Coins, gems and other sparks the Unseenies leave behind.'],
     'message'   => ['label' => 'Message',    'cost' => 'basic',     'defaultPolicy' => 'city',         'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long'],              'minXp' => 0,   'blurb' => 'A note that travels from stranger to stranger.'],
     'challenge' => ['label' => 'Challenge',  'cost' => 'challenge', 'defaultPolicy' => 'neighborhood', 'policies' => ['relay', 'neighborhood', 'city', 'standard'],                      'minXp' => 0,   'blurb' => 'Locked until someone solves your puzzle.', 'requiresChallenge' => true],
-    'unseenie' => ['label' => 'Unseenie',   'cost' => 'unseenie', 'defaultPolicy' => 'standard',     'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long', 'international'], 'minXp' => 0, 'blurb' => 'A named Unseenie with a mission, who sees the world through its guardians.'],
+    'unseenie' => ['label' => 'Unseenie',   'cost' => 'unseenie', 'defaultPolicy' => 'standard',     'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long', 'international'], 'minXp' => 0, 'blurb' => 'Two Unseenies you are carrying meet, and a new one with a mix of their traits is born.', 'requiresParents' => true],
     'artifact'  => ['label' => 'Artifact',   'cost' => 'unseenie', 'defaultPolicy' => 'city',         'policies' => ['neighborhood', 'city', 'standard', 'long', 'international'],      'minXp' => 0,   'blurb' => 'An object with a story worth carrying.'],
     'quest'     => ['label' => 'Quest item', 'cost' => 'quest',     'defaultPolicy' => 'city',         'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long'],              'minXp' => 100, 'blurb' => 'Part of a larger adventure with a route to follow.', 'requiresObjective' => true],
 ];

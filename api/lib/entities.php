@@ -74,6 +74,9 @@ function entity_summary(array $r, ?int $viewerId, ?array $fix, array $ann = []):
         'pickups' => (int)$r['hops'], 'guardians' => (int)$r['unique_guardians'], 'traveledM' => round((float)$r['traveled_m']),
         'policy' => policy_public($r['custody_policy']),
         'missionDone' => $r['mission_completed_at'] !== null,
+        'genome' => genome_public(genome_decode($r['genome_json'] ?? null)),
+        'generation' => (int)($r['generation'] ?? 0),
+        'restingUntil' => ($r['last_bred_at'] ?? null) !== null && (int)$r['last_bred_at'] + GENETICS['breedCooldownS'] > now() ? (int)$r['last_bred_at'] + GENETICS['breedCooldownS'] : null,
     ] + ($ann ?: ['challenge' => null, 'mission' => null, 'encountered' => false, 'metBefore' => false, 'following' => false]);
     if ($world) {
         $out += ['lat' => round((float)$r['lat'], 7), 'lng' => round((float)$r['lng'], 7), 'acc' => round((float)($r['acc'] ?? 10), 1),
@@ -95,6 +98,7 @@ const JOURNEY_TEXT = [
     'objective.milestone_reached' => 'Milestone reached',
     'objective.completed'         => 'Objective completed',
     'mission.completed'           => 'Mission accomplished!',
+    'entity.parented'             => 'Became a parent',
     'entity.removed'              => 'Removed by a moderator',
 ];
 
@@ -125,6 +129,8 @@ function entity_passport(PDO $pdo, array $r, ?array $viewer, ?array $fix): array
         'objectives' => describe_objectives(load_objectives($pdo, $iid)),
         'challenge' => ($c = active_challenge($pdo, $iid)) ? challenge_public($c) : null,
     ]);
+
+    $out['lineage'] = entity_lineage($pdo, $r);
 
     if ($r['state'] === 'held') {
         $st = $pdo->prepare("SELECT picked_up_at, deadline_at FROM custody_contracts WHERE item_id = ? AND status = 'active'");
@@ -180,6 +186,25 @@ function entity_passport(PDO $pdo, array $r, ?array $viewer, ?array $fix): array
     return $out;
 }
 
+/** Parents and children of an Unseenie, public (names and codes only). */
+function entity_lineage(PDO $pdo, array $r): ?array
+{
+    if ($r['category'] !== 'unseenie') return null;
+    $ref = fn(array $x) => ['id' => (int)$x['id'], 'code' => item_code((int)$x['id']), 'name' => entity_display_name($x), 'appearance' => appearance_of($x),
+                            'genome' => genome_public(genome_decode($x['genome_json'] ?? null))];
+    $parents = [];
+    foreach ([$r['parent_a'] ?? null, $r['parent_b'] ?? null] as $pid) {
+        if ($pid === null) continue;
+        $st = $pdo->prepare('SELECT * FROM items WHERE id = ? AND removed_at IS NULL');
+        $st->execute([$pid]);
+        if ($p = $st->fetch()) $parents[] = $ref($p);
+    }
+    $st = $pdo->prepare('SELECT * FROM items WHERE (parent_a = ? OR parent_b = ?) AND removed_at IS NULL AND hidden_at IS NULL ORDER BY id LIMIT 30');
+    $st->execute([$r['id'], $r['id']]);
+    return ['generation' => (int)$r['generation'], 'founder' => !$parents, 'parents' => $parents, 'children' => array_map($ref, $st->fetchAll()),
+            'readyAt' => $r['last_bred_at'] !== null ? (int)$r['last_bred_at'] + GENETICS['breedCooldownS'] : null];
+}
+
 function can_follow(PDO $pdo, int $itemId, int $pid, array $item): bool
 {
     if ($item['minted_by'] !== null && (int)$item['minted_by'] === $pid) return true;
@@ -204,11 +229,19 @@ function record_encounter(PDO $pdo, int $itemId, int $pid, bool $near): void
 function insert_entity(PDO $pdo, array $e, array $loc, ?int $creatorId, bool $system, ?int $placeId = null): int
 {
     $now = now();
+    // Unseenies always have a genome. Without a supplied one (seeded founders), make one for their species.
+    $genome = $e['genome'] ?? null;
+    if ($e['category'] === 'unseenie') {
+        $genome ??= genome_random(isset(ENTITY_APPEARANCES[$e['appearance']]) ? $e['appearance'] : null);
+        $e['appearance'] = $genome['genes']['species'][0];
+    }
+    $parents = $e['parents'] ?? [null, null];
     $pdo->prepare("INSERT INTO items (type, appearance, category, name, description, custody_policy, state, lat, lng, acc, heading,
-                       dropped_by, dropped_at, wild, minted_by, minted_at, revision, place_id)
-                   VALUES (?, ?, ?, ?, ?, ?, 'world', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)")
+                       dropped_by, dropped_at, wild, minted_by, minted_at, revision, place_id, genome_json, generation, parent_a, parent_b)
+                   VALUES (?, ?, ?, ?, ?, ?, 'world', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)")
         ->execute([$e['appearance'], $e['appearance'], $e['category'], $e['name'] ?? null, $e['description'] ?? null, $e['policy'],
-            $loc['lat'], $loc['lng'], $loc['acc'], $loc['heading'] ?? null, $creatorId, $now, $system ? 1 : 0, $creatorId, $now, $placeId]);
+            $loc['lat'], $loc['lng'], $loc['acc'], $loc['heading'] ?? null, $creatorId, $now, $system ? 1 : 0, $creatorId, $now, $placeId,
+            $genome ? jenc($genome) : null, (int)($e['generation'] ?? 0), $parents[0], $parents[1]]);
     $id = (int)$pdo->lastInsertId();
     if (!empty($e['objectives'])) insert_objectives($pdo, $id, $e['objectives'], $loc);
     if (!empty($e['challenge'])) attach_challenge($pdo, $id, $e['challenge'], $creatorId);
@@ -272,7 +305,7 @@ function system_entity(): array
         $h = objective_handler($m['type']);
         $cfg = $h->validate($m['config'], ['lat' => 0, 'lng' => 0]);
         return ['category' => 'unseenie', 'appearance' => $look, 'name' => $name, 'policy' => $policy,
-                'description' => "$name is a " . strtolower(ENTITY_APPEARANCES[$look]['label']) . " who wandered into the world looking for friends. Take $name somewhere new.",
+                'description' => "$name is a " . strtolower(ENTITY_APPEARANCES[$look]['label']) . " who has always been here, rooted to this spot, and has only just noticed there is anywhere else. Take $name somewhere new.",
                 'objectives' => [['type' => $m['type'], 'title' => $h->defaultTitle($cfg), 'config' => $cfg]]];
     }
     if ($category === 'message') {

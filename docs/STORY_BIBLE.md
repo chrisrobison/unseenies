@@ -44,6 +44,8 @@ So a Trailmate is a courier, a matchmaker and a friend, and the best thing to do
 
 ## 4. Vitality and fading
 
+*Status: not built yet. The custody deadline and expiry exist and stand in for it.*
+
 - **[rule]** Vitality drains during custody and recovers while an Unseenie rests in the world or moves between *different* people. It is the visible face of the custody deadline.
 - **[rule]** At zero vitality an Unseenie **fades**: it dims and returns to its origin. It never dies. A faded Unseenie cannot be bred until it recovers; it recovers with time at rest, faster in new hands.
 - **[built]** The deadline, expiry (−25 gold, return to origin) and surrender (no reward, no penalty) already exist. Fading is the story name for expiry.
@@ -51,6 +53,8 @@ So a Trailmate is a courier, a matchmaker and a friend, and the best thing to do
 - **Voice:** an Unseenie never accuses the guardian. It gets quieter and asks, gently, to be passed on.
 
 ## 5. Glints (gold and gems)
+
+*Status: not built yet. The carryable `treasure` category still exists and is what spawns today.*
 
 Unseenies leave **Glints** when they are happy, meaning after a good journey. In other words, they poop gold and gems; the polite word is Glints.
 
@@ -64,6 +68,8 @@ Unseenies leave **Glints** when they are happy, meaning after a good journey. In
 - **Caches (player-made):** a player can fund a static stash from their own gold, optionally locked behind a riddle or location challenge. Finders take the gold, so it is a transfer, not new gold. This replaces the carryable "challenge drop".
 
 ## 6. The Unseenie genome
+
+*Status: **built** (`api/lib/genetics.php`, `GENETICS` in `api/config.php`). Pattern and accessory are stored and shown as traits but have no art overlay yet; glint kind/size/hardiness do not affect gameplay yet.*
 
 Every Unseenie has a genome: a short list of genes, each stored as a **pair of alleles**. The visible trait (phenotype) is decided by dominance; hidden recessive alleles can reappear in children.
 
@@ -85,6 +91,8 @@ Every Unseenie has a genome: a short list of genes, each stored as a **pair of a
 - **Gameplay effects stay small** (glint size, hardiness). Most of the genome is flavor, so tuning it doesn't break the economy.
 
 ## 7. Temperament and voice
+
+*Status: **built** for the deadline lines (`UNSEENIE_VOICES`, all six temperaments, five stages). Diary prompts per temperament are not built.*
 
 Each Unseenie has its own personality, drawn from its temperament genes. Temperament selects the lines it says as vitality drops and the diary prompt you see on release. Players should be able to tell who is talking without a name.
 
@@ -110,6 +118,8 @@ Each Unseenie has its own personality, drawn from its temperament genes. Tempera
 - Decay is written as append-only `decay` ledger rows, keyed `decay:{player}:{day}`, applied lazily on the player's next call and in the maintenance tick.
 
 ## 9. Breeding
+
+*Status: **built** (`create` with `parents`). The parent cooldown is 24 h, which is why a parent on a 24 h contract can't breed twice: it has to be on a longer one.*
 
 New Unseenies are no longer bought off a menu. To bring one into the world:
 
@@ -140,8 +150,8 @@ Anti-abuse: the existing creation rate and density limits, per-IP signup limits,
 
 ## 12. Build order
 
-1. Story copy: intro scenes, `STRINGS`, and the `lore.js` vocabulary (Glints, gold, vitality, fading).
-2. Genome, founders, lineage and breeding, with a creation flow that picks two carried parents.
+1. ~~Story copy: intro scenes, `STRINGS`, and the `lore.js` vocabulary.~~ Done (seven intro scenes).
+2. ~~Genome, founders, lineage and breeding, with a creation flow that picks two carried parents.~~ Done.
 3. Vitality and fading, with temperament-driven voice lines.
 4. Glints (static), the 24 h carrier lock, the pair cap, gold/XP split and decay.
 5. Caches, gems and rare mutations.

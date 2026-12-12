@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 function db(): PDO
 {
@@ -41,7 +41,7 @@ function db_reset(): void
 function migrate(PDO $pdo, ?int $target = null): void
 {
     $target ??= SCHEMA_VERSION;
-    $migrations = [1 => 'migration_1_v1_schema', 2 => 'migration_2_catch_carry_release'];
+    $migrations = [1 => 'migration_1_v1_schema', 2 => 'migration_2_catch_carry_release', 3 => 'migration_3_genome'];
     $version = (int)$pdo->query('PRAGMA user_version')->fetchColumn();
     while ($version < $target) {
         $next = $version + 1;
@@ -57,6 +57,21 @@ function migrate(PDO $pdo, ?int $target = null): void
             throw $e;
         }
         $version = $next;
+    }
+}
+
+/** Unseenies get a genome, a lineage and a breeding cooldown. Other entities leave these NULL. */
+function migration_3_genome(PDO $pdo): void
+{
+    foreach (['genome_json TEXT', 'generation INTEGER NOT NULL DEFAULT 0', 'parent_a INTEGER', 'parent_b INTEGER', 'last_bred_at INTEGER'] as $col) {
+        $pdo->exec("ALTER TABLE items ADD COLUMN $col");
+    }
+    // Unseenies that already exist become founders with a fresh genome of their own species.
+    $st = $pdo->query("SELECT id, appearance FROM items WHERE category = 'unseenie' AND genome_json IS NULL");
+    $up = $pdo->prepare('UPDATE items SET genome_json = ? WHERE id = ?');
+    foreach ($st->fetchAll() as $r) {
+        $species = isset(ENTITY_APPEARANCES[$r['appearance']]) ? $r['appearance'] : null;
+        $up->execute([jenc(genome_random($species)), $r['id']]);
     }
 }
 

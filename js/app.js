@@ -275,7 +275,7 @@ function renderList() {
     listArrows.push(arrow);
     const tags = [it.challenge && '🔒', it.missionDone ? '🏆' : it.mission && '🎯', (it.createdByMe || it.releasedByMe) && '★', it.metBefore && !it.createdByMe && '👁'].filter(Boolean).join(' ');
     return h(`li${it.inRange ? '.in-range' : ''}`, { onclick: () => openDiscovery(it) },
-      icon(it.appearance, 38),
+      icon(it, 38),
       h('div.main', null,
         h('b', null, it.name, tags ? h('em', null, ' ', tags) : null),
         h('span', null, it.inRange ? 'Within reach!' : `${fmtDist(it.dist)} ${compassWord(it.brg)} · ${it.category === 'unseenie' ? 'Unseenie' : it.system ? 'found in the wild' : it.by ? `left by ${it.by}` : timeAgo(it.at)}`)),
