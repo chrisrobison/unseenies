@@ -25,8 +25,8 @@ export function transportEstimate(contract, pos) {
            remaining: contract.deadlineAt - now(), progress: Math.min(1, effective / contract.minDistanceM) };
 }
 
-export function companionMessage(fraction) {
-  const msgs = app.cfg?.companionMessages || [];
+export function unseenieMessage(fraction) {
+  const msgs = app.cfg?.unseenieMessages || [];
   let m = msgs[0]?.[1] || '';
   for (const [from, text] of msgs) if (fraction >= from) m = text;
   return m;

@@ -1,4 +1,4 @@
-// Companion characters. Each renderer draws roughly within ±size/2, centred, with small idle
+// Unseenie characters. Each renderer draws roughly within ±size/2, centred, with small idle
 // animations (blinks, waves, wags). Colours come from the appearance config (color/accent).
 import { registerArt, shade, circle, ellipse, rrect, eyes, fillPoly, poly } from './index.js';
 

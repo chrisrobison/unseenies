@@ -16,7 +16,7 @@ function validate_creation(array $in, array $player, array $fix): array
     if (!in_array($category, $look['categories'], true)) throw new ApiError("A {$look['label']} can't be a {$cat['label']}.", 400, 'bad_appearance');
 
     $name = text_in($in['name'] ?? null, ANTI_ABUSE['nameMax']);
-    if (in_array($category, ['companion', 'artifact', 'quest'], true) && ($name === null || ulen($name) < 2)) {
+    if (in_array($category, ['unseenie', 'artifact', 'quest'], true) && ($name === null || ulen($name) < 2)) {
         throw new ApiError('Give it a name (at least 2 characters).', 400, 'bad_name');
     }
     $description = text_in($in['description'] ?? null, ANTI_ABUSE['descriptionMax'], true);

@@ -4,7 +4,7 @@ import { GeoTracker, Compass, distance, bearing, pickupRadius, angleDiff } from 
 import { Radar } from './radar.js';
 import { ARView } from './ar.js';
 import './art/gems.js';
-import './art/companions.js';
+import './art/unseenies.js';
 import './art/objects.js';
 import { drawEntity } from './art/index.js';
 import { app, on, emit, look } from './state.js';
@@ -278,7 +278,7 @@ function renderList() {
       icon(it.appearance, 38),
       h('div.main', null,
         h('b', null, it.name, tags ? h('em', null, ' ', tags) : null),
-        h('span', null, it.inRange ? 'Within reach!' : `${fmtDist(it.dist)} ${compassWord(it.brg)} · ${it.category === 'companion' ? 'Unseenie' : it.system ? 'found in the wild' : it.by ? `left by ${it.by}` : timeAgo(it.at)}`)),
+        h('span', null, it.inRange ? 'Within reach!' : `${fmtDist(it.dist)} ${compassWord(it.brg)} · ${it.category === 'unseenie' ? 'Unseenie' : it.system ? 'found in the wild' : it.by ? `left by ${it.by}` : timeAgo(it.at)}`)),
       arrow);
   }));
   updateHeadingUi();

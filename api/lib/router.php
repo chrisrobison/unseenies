@@ -142,7 +142,7 @@ function public_config(): array
         'reward' => REWARD_POLICY, 'objectiveTypes' => OBJECTIVE_TYPES, 'maxObjectives' => MAX_OBJECTIVES_PER_ENTITY,
         'challengeTypes' => CHALLENGE_TYPES,
         'challengeLimits' => array_intersect_key(CHALLENGE_LIMITS, array_flip(['promptMax', 'answerMax', 'hintMax', 'choiceMax', 'authorizationTtlS'])),
-        'companionMessages' => COMPANION_MESSAGES,
+        'unseenieMessages' => UNSEENIE_MESSAGES,
         'legacy' => ['freePlacements' => LEGACY['freePlacements'], 'placementCost' => LEGACY['placementCost']],
         'levelXpScale' => ECONOMY['levelXpScale'],
         'limits' => [

@@ -1,6 +1,6 @@
 // The in-world story and vocabulary, in one place so the copy is easy to tune.
 //
-//   Unseenies  the creatures (the "companion" category in the data model)
+//   Unseenies  the creatures (the "unseenie" category in the data model)
 //   Glints     the loose sparks they leave behind: coins, gems, treasure
 //   Trailmates the players
 //   the Lens   what the app is: the technology that lets us see them

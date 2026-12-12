@@ -178,10 +178,10 @@ test('4+5. destination progress is recorded once, never re-earned by going away 
     grant($creator, 200);
     $goal = at(3000);
     travel($creator, HOME);
-    $r = call('create', ['requestId' => rid(), 'category' => 'companion', 'appearance' => 'penguin', 'name' => 'Professor Waddles',
+    $r = call('create', ['requestId' => rid(), 'category' => 'unseenie', 'appearance' => 'penguin', 'name' => 'Professor Waddles',
         'description' => 'An eccentric explorer.', 'policy' => 'neighborhood',
         'objectives' => [['type' => 'destination', 'config' => ['lat' => $goal['lat'], 'lng' => $goal['lng'], 'radiusM' => 200, 'label' => 'the Lighthouse']]]] + fix(HOME), $creator);
-    eq($r['_status'], 200, 'companion created');
+    eq($r['_status'], 200, 'unseenie created');
     $id = $r['entity']['id'];
 
     // Leg 1: 1 km closer.
@@ -664,7 +664,7 @@ test('mission completion pays once and the entity keeps circulating', function (
     $creator = player(); $b = player(); $c = player();
     grant($creator, 300);
     travel($creator, HOME);
-    $id = call('create', ['requestId' => rid(), 'category' => 'companion', 'appearance' => 'robot', 'name' => 'Widget', 'policy' => 'neighborhood',
+    $id = call('create', ['requestId' => rid(), 'category' => 'unseenie', 'appearance' => 'robot', 'name' => 'Widget', 'policy' => 'neighborhood',
         'objectives' => [['type' => 'guardians', 'config' => ['target' => 2]]]] + fix(HOME), $creator)['entity']['id'];
     travel($b, at(3)); pickup($b, $id, at(3)); travel($b, at(400)); $r1 = release($b, $id, at(400));
     ok(in_array('milestone', array_column($r1['settlement']['components'], 'key'), true), 'first guardian: milestone (50%)');
@@ -681,7 +681,7 @@ test('economy: small missions pay small, and one leg pays at most one milestone'
     grant($creator, 200);
     travel($creator, HOME);
     $goal = at(1500);
-    $id = call('create', ['requestId' => rid(), 'category' => 'companion', 'appearance' => 'duck', 'name' => 'Quick Quack', 'policy' => 'neighborhood',
+    $id = call('create', ['requestId' => rid(), 'category' => 'unseenie', 'appearance' => 'duck', 'name' => 'Quick Quack', 'policy' => 'neighborhood',
         'objectives' => [['type' => 'destination', 'config' => ['lat' => $goal['lat'], 'lng' => $goal['lng'], 'radiusM' => 300]]]] + fix(HOME), $creator)['entity']['id'];
     travel($b, at(3)); pickup($b, $id, at(3));
     travel($b, at(1150));

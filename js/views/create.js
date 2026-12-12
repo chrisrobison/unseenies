@@ -59,7 +59,7 @@ function validateStep() {
     case 0: return st.category ? null : 'Pick what to create.';
     case 1: return st.appearance ? null : 'Pick how it looks.';
     case 2:
-      if (['companion', 'artifact', 'quest'].includes(st.category) && st.name.trim().length < 2) return 'Give it a name.';
+      if (['unseenie', 'artifact', 'quest'].includes(st.category) && st.name.trim().length < 2) return 'Give it a name.';
       if (st.category === 'message' && !st.description.trim()) return 'Write the message.';
       return null;
     case 3: return st.policy ? null : 'Pick a custody policy.';
@@ -75,7 +75,7 @@ function stepBody() {
     case 0:
       return h('div.pick-grid', null, Object.entries(C).map(([k, c]) => {
         const locked = (app.player?.xp ?? 0) < c.minXp;
-        const preferred = { treasure: 'ruby', message: 'letter', challenge: 'chest', companion: 'penguin', artifact: 'scroll', quest: 'map' }[k];
+        const preferred = { treasure: 'ruby', message: 'letter', challenge: 'chest', unseenie: 'penguin', artifact: 'scroll', quest: 'map' }[k];
         const sample = A[preferred]?.categories.includes(k) ? preferred : Object.keys(A).find(a => A[a].categories.includes(k));
         return h(`button.pick${st.category === k ? '.on' : ''}${locked ? '.locked' : ''}`, { disabled: locked, onclick: () => {
           st.category = k;
@@ -91,7 +91,7 @@ function stepBody() {
         h(`button.pick${st.appearance === k ? '.on' : ''}`, { onclick: () => { st.appearance = k; st.step = 2; renderStudio(); } },
           h('img', { src: entityIcon(a, 64), alt: '' }), h('b', null, a.label))));
     case 2: {
-      const name = h('input', { maxlength: String(app.cfg.limits.nameMax), value: st.name, placeholder: st.category === 'companion' ? 'Professor Waddles' : 'Name (optional)', oninput: e => { st.name = e.target.value; } });
+      const name = h('input', { maxlength: String(app.cfg.limits.nameMax), value: st.name, placeholder: st.category === 'unseenie' ? 'Professor Waddles' : 'Name (optional)', oninput: e => { st.name = e.target.value; } });
       const desc = h('textarea', { rows: 4, maxlength: String(app.cfg.limits.descriptionMax), placeholder: st.category === 'message' ? 'Your message to whoever finds it…' : 'Who is it? What is its story?', oninput: e => { st.description = e.target.value; } });
       desc.value = st.description;
       return h('div.stack', null, h('div.center', null, liveArt(st.appearance, 120)), h('label', null, 'Name'), name, h('label', null, st.category === 'message' ? 'Message' : 'Description'), desc);

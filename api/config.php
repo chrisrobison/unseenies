@@ -51,7 +51,7 @@ const ECONOMY = [
 const CREATION_COSTS = [
     'basic'     => 50,    // treasure or message
     'challenge' => 75,    // anything that ships with a collection challenge
-    'companion' => 100,   // traveling companion or artifact
+    'unseenie' => 100,   // traveling Unseenie or artifact
     'quest'     => 250,   // advanced quest item
 ];
 
@@ -107,8 +107,8 @@ const CUSTODY_POLICIES = [
     'international' => ['label' => 'International traveler', 'minDistanceM' => 100000, 'maxDurationS' => 60 * 86400],
 ];
 
-// Shown on companions as the deadline approaches (fraction of custody elapsed).
-const COMPANION_MESSAGES = [
+// Shown on Unseenies as the deadline approaches (fraction of custody elapsed).
+const UNSEENIE_MESSAGES = [
     [0.00, 'Where are we going?'],
     [0.25, "I'm ready for another adventure!"],
     [0.50, "I've still got places to visit."],
@@ -123,8 +123,8 @@ const ENTITY_CATEGORIES = [
     'treasure'  => ['label' => 'Glint',      'cost' => 'basic',     'defaultPolicy' => 'neighborhood', 'policies' => ['relay', 'neighborhood', 'city'],                                  'minXp' => 0,   'blurb' => 'Coins, gems and other sparks the Unseenies leave behind.'],
     'message'   => ['label' => 'Message',    'cost' => 'basic',     'defaultPolicy' => 'city',         'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long'],              'minXp' => 0,   'blurb' => 'A note that travels from stranger to stranger.'],
     'challenge' => ['label' => 'Challenge',  'cost' => 'challenge', 'defaultPolicy' => 'neighborhood', 'policies' => ['relay', 'neighborhood', 'city', 'standard'],                      'minXp' => 0,   'blurb' => 'Locked until someone solves your puzzle.', 'requiresChallenge' => true],
-    'companion' => ['label' => 'Unseenie',   'cost' => 'companion', 'defaultPolicy' => 'standard',     'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long', 'international'], 'minXp' => 0, 'blurb' => 'A named Unseenie with a mission, who sees the world through its guardians.'],
-    'artifact'  => ['label' => 'Artifact',   'cost' => 'companion', 'defaultPolicy' => 'city',         'policies' => ['neighborhood', 'city', 'standard', 'long', 'international'],      'minXp' => 0,   'blurb' => 'An object with a story worth carrying.'],
+    'unseenie' => ['label' => 'Unseenie',   'cost' => 'unseenie', 'defaultPolicy' => 'standard',     'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long', 'international'], 'minXp' => 0, 'blurb' => 'A named Unseenie with a mission, who sees the world through its guardians.'],
+    'artifact'  => ['label' => 'Artifact',   'cost' => 'unseenie', 'defaultPolicy' => 'city',         'policies' => ['neighborhood', 'city', 'standard', 'long', 'international'],      'minXp' => 0,   'blurb' => 'An object with a story worth carrying.'],
     'quest'     => ['label' => 'Quest item', 'cost' => 'quest',     'defaultPolicy' => 'city',         'policies' => ['relay', 'neighborhood', 'city', 'standard', 'long'],              'minXp' => 100, 'blurb' => 'Part of a larger adventure with a route to follow.', 'requiresObjective' => true],
 ];
 
@@ -138,13 +138,13 @@ const ENTITY_APPEARANCES = [
     'ruby'     => ['label' => 'Ruby',       'art' => 'brilliant', 'color' => '#ff2e55', 'categories' => ['treasure', 'challenge', 'artifact'], 'spawnWeight' => 4],
     'diamond'  => ['label' => 'Diamond',    'art' => 'brilliant', 'color' => '#d8f6ff', 'categories' => ['treasure', 'challenge', 'artifact'], 'spawnWeight' => 1, 'fire' => true],
 
-    'robot'    => ['label' => 'Robot',          'art' => 'robot',   'color' => '#a9bccf', 'accent' => '#39e1ff', 'categories' => ['companion']],
-    'penguin'  => ['label' => 'Penguin',        'art' => 'penguin', 'color' => '#222b3d', 'accent' => '#ffb000', 'categories' => ['companion']],
-    'cat'      => ['label' => 'Cat',            'art' => 'cat',     'color' => '#f29a4a', 'accent' => '#ffe0bf', 'categories' => ['companion']],
-    'dog'      => ['label' => 'Dog',            'art' => 'dog',     'color' => '#c98b55', 'accent' => '#6b4226', 'categories' => ['companion']],
-    'alien'    => ['label' => 'Alien',          'art' => 'alien',   'color' => '#7be36b', 'accent' => '#2b1d4f', 'categories' => ['companion']],
-    'duck'     => ['label' => 'Rubber Duck',    'art' => 'duck',    'color' => '#ffd23c', 'accent' => '#ff8a1f', 'categories' => ['companion']],
-    'paper'    => ['label' => 'Paper Traveler', 'art' => 'paper',   'color' => '#f4efe2', 'accent' => '#e0533d', 'categories' => ['companion']],
+    'robot'    => ['label' => 'Robot',          'art' => 'robot',   'color' => '#a9bccf', 'accent' => '#39e1ff', 'categories' => ['unseenie']],
+    'penguin'  => ['label' => 'Penguin',        'art' => 'penguin', 'color' => '#222b3d', 'accent' => '#ffb000', 'categories' => ['unseenie']],
+    'cat'      => ['label' => 'Cat',            'art' => 'cat',     'color' => '#f29a4a', 'accent' => '#ffe0bf', 'categories' => ['unseenie']],
+    'dog'      => ['label' => 'Dog',            'art' => 'dog',     'color' => '#c98b55', 'accent' => '#6b4226', 'categories' => ['unseenie']],
+    'alien'    => ['label' => 'Alien',          'art' => 'alien',   'color' => '#7be36b', 'accent' => '#2b1d4f', 'categories' => ['unseenie']],
+    'duck'     => ['label' => 'Rubber Duck',    'art' => 'duck',    'color' => '#ffd23c', 'accent' => '#ff8a1f', 'categories' => ['unseenie']],
+    'paper'    => ['label' => 'Paper Traveler', 'art' => 'paper',   'color' => '#f4efe2', 'accent' => '#e0533d', 'categories' => ['unseenie']],
 
     'letter'   => ['label' => 'Letter',              'art' => 'letter', 'color' => '#f3e6c4', 'accent' => '#d2304a', 'categories' => ['message']],
     'bottle'   => ['label' => 'Message in a Bottle', 'art' => 'bottle', 'color' => '#7fd6c9', 'accent' => '#f3e6c4', 'categories' => ['message']],
@@ -190,9 +190,9 @@ const SPAWN_POLICIES = [
     'modes' => ['live' => 'curated', 'sim' => 'random'],
     'cellDeg' => 0.005, 'minItems' => 5, 'maxBatch' => 6, 'cooldownS' => 21600,
     'placeRadiusM' => 15, 'placeMaxItems' => 3, 'placeCooldownS' => 3600, 'placeSearchRadiusM' => 3000,
-    // What the world seeds: mostly treasure, plus system companions and messages to bootstrap play.
-    'table' => ['treasure' => 85, 'companion' => 8, 'message' => 7],
-    'systemPolicy' => ['treasure' => 'neighborhood', 'companion' => 'city', 'message' => 'neighborhood'],
+    // What the world seeds: mostly treasure, plus system Unseenies and messages to bootstrap play.
+    'table' => ['treasure' => 85, 'unseenie' => 8, 'message' => 7],
+    'systemPolicy' => ['treasure' => 'neighborhood', 'unseenie' => 'city', 'message' => 'neighborhood'],
 ];
 // 'anywhere' or 'safe_zones' (releases/creations must be inside an admin-curated place marked safe).
 const RELEASE_ZONES = ['live' => 'anywhere', 'sim' => 'anywhere'];

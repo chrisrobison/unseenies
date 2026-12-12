@@ -1,7 +1,7 @@
 // "Carrying": individual entity cards with live contract status, the release workflow, surrender.
 import { app, emit, fixBody, now } from '../state.js';
 import { h, $, icon, openSheet, closeSheet, sheetOpen, openModal, closeModal, toast, fmtDist, fmtDuration, chip, categoryLabel, progressBar, busy, vibrate, confirmBox, pts } from '../ui.js';
-import { transportEstimate, companionMessage } from '../economy.js';
+import { transportEstimate, unseenieMessage } from '../economy.js';
 import { liveArt, objectivesList } from './passport.js';
 import { openPassport } from './discover.js';
 import { challengeForm } from './forms.js';
@@ -31,7 +31,7 @@ function card(e) {
     h('div.cc-head', null, icon(e.appearance, 56),
       h('div', null, h('b', null, e.name), h('div.row.tight.wrap', null, chip(categoryLabel(e.category)), chip(c.policyLabel), e.challenge ? chip('🔒 protected', 'warn') : null)),
       h('span.status-dot', { class: est?.met ? 'ok' : '', title: est?.met ? 'Transport requirement met' : 'Not far enough yet' }, est?.met ? '✓' : '…')),
-    e.category === 'companion' ? h('p.speech.small', null, `“${companionMessage(est?.fraction ?? 0)}”`) : null,
+    e.category === 'unseenie' ? h('p.speech.small', null, `“${unseenieMessage(est?.fraction ?? 0)}”`) : null,
     e.objectives?.length ? h('p.sub', null, '🎯 ', e.objectives.find(o => o.status !== 'completed')?.title || 'Mission complete', ' · ', e.objectives.find(o => o.status !== 'completed')?.summary || '') : null,
     h('dl.kv', null,
       h('dt', null, 'Distance carried'), h('dd', null, est ? fmtDist(est.effective) : '—'),
@@ -58,7 +58,7 @@ let releaseState = null;
 
 export function openRelease(e) {
   const quoteBox = h('div.quote', null, h('p.sub', null, 'Checking your position…'));
-  const diary = h('textarea', { rows: 3, maxlength: String(app.cfg.limits.noteMax), placeholder: e.category === 'companion' ? `Diary entry for ${e.name}: where did you go together?` : 'Leave a note for the next finder (optional)' });
+  const diary = h('textarea', { rows: 3, maxlength: String(app.cfg.limits.noteMax), placeholder: e.category === 'unseenie' ? `Diary entry for ${e.name}: where did you go together?` : 'Leave a note for the next finder (optional)' });
   const challenge = challengeForm();
   const follow = h('input', { type: 'checkbox', checked: true });
   const releaseBtn = h('button.btn.primary.big-btn', { disabled: true }, 'Release');
@@ -90,7 +90,7 @@ export function openRelease(e) {
     h('div.pp-head', null, liveArt(e.appearance, 84), h('div', null, h('div.pp-kicker', null, e.legacy ? 'PLACE' : 'RELEASE'), h('h2', null, e.name), h('p.sub.gps', null, ''))),
     quoteBox,
     e.objectives?.length ? h('section', null, h('h3', null, 'Mission'), objectivesList(e.objectives)) : null,
-    h('section', null, h('h3', null, e.category === 'companion' ? 'Diary entry' : 'Note'), diary),
+    h('section', null, h('h3', null, e.category === 'unseenie' ? 'Diary entry' : 'Note'), diary),
     h('section', null, h('h3', null, 'Challenge for the next Trailmate'), challenge.el),
     h('label.toggle', null, follow, 'Follow its journey after you let go'),
     h('div.row.wrap.actions', null, releaseBtn, surrenderBtn),
@@ -161,7 +161,7 @@ function showSettlement(e, s, player) {
     liveArt(e.appearance, 130),
     h('div.pp-kicker', null, s.eligible ? 'LEG COMPLETE' : 'RELEASED'),
     h('h2', null, awarded > 0 ? `+${awarded} points` : `${e.name} is free`),
-    e.category === 'companion' ? h('p.speech', null, `“${companionMessage(0.99)}”`) : null,
+    e.category === 'unseenie' ? h('p.speech', null, `“${unseenieMessage(0.99)}”`) : null,
     s.missionCompleted ? h('p.big-news', null, `🏆 ${e.name} completed its mission!`) : null,
     s.eligible ? h('ul.breakdown', null, s.components.map(c => h('li', null, h('span', null, c.label), h('b', null, pts(c.awarded), c.capped ? ' (daily cap)' : ''))))
       : h('div.flags', null, (s.flags || []).map(f => h('p.sub', null, f.text))),

@@ -1,6 +1,6 @@
 # Unseenies — Catch, Carry & Release
 
-A persistent, asynchronous, multiplayer, location-based AR game for phones. The real world is full of treasures, messages, artifacts and little **traveling companions**. You don't keep what you find. You become its **guardian** for a while, carry it somewhere new, and release it for the next person.
+A persistent, asynchronous, multiplayer, location-based AR game for phones. The real world is full of treasures, messages, artifacts and little **traveling Unseenies**. You don't keep what you find. You become its **guardian** for a while, carry it somewhere new, and release it for the next person.
 
 > **Renamed from GemDrop.** Old `GEMDROP_*` environment variables, `data/gemdrop*.sqlite` database files and `gemdrop.*` browser storage keys are still picked up, so existing installs and logged-in players keep working. New installs should use `UNSEENIES_*`.
 
@@ -25,13 +25,13 @@ Nobody knows why, but an Unseenie only moves when someone carries it. The ones p
 
 | Word | Means | In the code |
 |---|---|---|
-| Unseenies | the creatures | `companion` category |
+| Unseenies | the creatures | `unseenie` category |
 | Glints | sparks they leave behind: coins, gems, treasure | `treasure` category |
 | Trailmates | the players | players |
 | the Lens | the app: radar, camera and AR | |
 | guardian | the Trailmate currently carrying an Unseenie | custody contract |
 
-The story is told once on first launch (five short animated scenes, `js/views/intro.js`) and can be replayed from **Profile → How it works → Replay the story**. All copy and vocabulary lives in `js/lore.js`; category labels come from `ENTITY_CATEGORIES` in `api/config.php`. The data model keeps the generic names (`entity`, `companion`, `treasure`) so the story can be re-skinned without touching gameplay.
+The story is told once on first launch (five short animated scenes, `js/views/intro.js`) and can be replayed from **Profile → How it works → Replay the story**. All copy and vocabulary lives in `js/lore.js`; category labels come from `ENTITY_CATEGORIES` in `api/config.php`. The data model keeps the generic names (`entity`, `unseenie`, `treasure`) so the story can be re-skinned without touching gameplay.
 
 ## Quick start
 
@@ -56,7 +56,7 @@ The databases (`data/unseenies.sqlite`, `data/unseenies-sim.sqlite`) are created
 5. **Transport.** Carry it at least the policy's minimum distance before the deadline. The **Carrying** tab shows live distance, time left and the estimated reward. A green **Release ✓** button appears once the leg is complete.
 6. **Release.** The release sheet shows the server's reward quote. You can leave a diary entry, set a challenge for the next player, and choose to follow the entity's journey. Points are awarded **only** for completed transport legs and mission progress, never for just picking something up.
 7. **Can't finish?** **Surrender** returns it to where you found it, with no reward and no penalty. If you ignore the deadline, it wanders back on its own and you lose 25 points.
-8. **Create.** Spend points in the **Creation studio** (✦ tab) on your own treasures, messages, challenge drops, companions, artifacts and quest items, with missions and challenges. New accounts start at 0 points and earn their first creation by helping the world's existing entities.
+8. **Create.** Spend points in the **Creation studio** (✦ tab) on your own treasures, messages, challenge drops, Unseenies, artifacts and quest items, with missions and challenges. New accounts start at 0 points and earn their first creation by helping the world's existing entities.
 9. **Follow.** The **Activity** tab tells you when the things you follow travel, meet new guardians, hit milestones or finish their missions. Every entity has a shareable public **passport** (`passport.html?e=CODE`) with its journey map, resting places, timeline and guardians.
 
 ---
@@ -74,7 +74,7 @@ The simulator is how you develop and test without traveling. Open `/?sim`.
 | A full transport leg | Walk to a seeded item → **Collect** → accept custody → walk 300 m+ → **Sim tools → +1 hour** (legs under 60 s don't pay) → **Release ✓**. |
 | Economy | **Sim tools → +100 / +500 points**, then **Show stats** for circulation, legs, points issued/spent/penalized, and completion rates. The profile (tap the points pill) shows the full ledger. |
 | Creation | ✦ **Create** → pick category, look, name, custody policy, mission, challenge → **Create & place here**. |
-| Missions | Create a companion with "Reach a destination → From here 2 km N". Switch players, collect it, walk north, release, and watch the progress, milestone and creator-bonus lines. Use "Famous place → Tokyo Station" plus ✈ Tokyo for long trips. |
+| Missions | Create an Unseenie with "Reach a destination → From here 2 km N". Switch players, collect it, walk north, release, and watch the progress, milestone and creator-bonus lines. Use "Famous place → Tokyo Station" plus ✈ Tokyo for long trips. |
 | Challenges | Add a riddle when creating, switch players, answer it in the discovery sheet. Wrong answers are rate-limited. Location challenges: fly or walk to the place and tap "I'm here". |
 | Deadlines & expiry | Collect something, then **Sim tools → +1 day / +3 days**. The contract expires, the penalty shows in the ledger, and the entity is back at its origin. **Run maintenance** processes everyone's overdue contracts, as cron would. |
 | Following & passports | Follow an entity, have another test player carry it, check **Activity**. Open a passport → **Share** gives a public link (with `&sim`) that works without an account. |
@@ -94,7 +94,7 @@ js/geo.js                      haversine/bearing, Kalman-smoothed GPS (+ raw acc
 js/economy.js                  client-side ESTIMATES from server-provided policy snapshots
 js/radar.js, js/ar.js          radar and camera views
 js/art/index.js                procedural art registry, badges, icons
-js/art/gems.js | companions.js | objects.js   renderers (registerArt('penguin', fn) …)
+js/art/gems.js | unseenies.js | objects.js   renderers (registerArt('penguin', fn) …)
 js/views/discover.js           discovery sheet, challenge solving, accepting custody
 js/views/carry.js              Carrying cards, release sheet + quotes, surrender, settlement
 js/views/create.js, forms.js   creation studio; location picker, challenge & mission builders
@@ -135,7 +135,7 @@ docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 | Rule | Default |
 |---|---|
 | Starting points | 0 (no starter pack) |
-| Creation | treasure/message 50 · challenge drop 75 · companion/artifact 100 · quest item 250 (needs 100 XP) |
+| Creation | treasure/message 50 · challenge drop 75 · Unseenie/artifact 100 · quest item 250 (needs 100 XP) |
 | Pickup | earns nothing; opens a contract with a **snapshot** of the policy |
 | Effective distance | `max(0, displacement(origin → release) − max(originAcc,5) − max(releaseAcc,5))`, net, not path length |
 | Transport | `min(60, floor(10 + 10·log2(effective / minimum)))` if effective ≥ minimum, else no leg |
@@ -160,7 +160,7 @@ docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 | Group | What it controls |
 |---|---|
 | `ECONOMY`, `CREATION_COSTS`, `REWARD_POLICY`, `SECONDARY_REWARDS`, `LEGACY` | points, costs, every reward/penalty number, bonus caps, v1 grandfathering |
-| `CUSTODY_POLICIES`, `COMPANION_MESSAGES` | distance/duration per policy; what companions say as deadlines approach |
+| `CUSTODY_POLICIES`, `UNSEENIE_MESSAGES` | distance/duration per policy; what Unseenies say as deadlines approach |
 | `ENTITY_CATEGORIES`, `ENTITY_APPEARANCES` | kinds of things, their costs/policies/XP gates; looks (`art` names a JS renderer) |
 | `OBJECTIVE_TYPES`, `MAX_OBJECTIVES_PER_ENTITY`, `MILESTONE_FRACTIONS` | mission engine limits |
 | `CHALLENGE_TYPES`, `CHALLENGE_LIMITS` | puzzle limits, authorization TTL, attempt rate limits, report threshold, max age |
@@ -169,7 +169,7 @@ docs/IMPLEMENTATION_PLAN.md    the plan written before implementation
 
 **Environment variables:** `UNSEENIES_DB`, `UNSEENIES_SIM_DB`, `UNSEENIES_SIM` (enable the simulator; never in production), `UNSEENIES_ADMIN_TOKEN` (enables the `stats` endpoint), `UNSEENIES_SALT` (IP hashing for signup limits), `UNSEENIES_SPAWN_MODE` (override the spawn mode), `UNSEENIES_DEBUG=1` (exception messages in 500 responses; development only).
 
-**Adding a character:** add an entry to `ENTITY_APPEARANCES` (e.g. `'owl' => ['label' => 'Owl', 'art' => 'owl', 'color' => …, 'categories' => ['companion']]`) and `registerArt('owl', (ctx, look, size, t) => { … })` in `js/art/companions.js`. No gameplay code changes.
+**Adding a character:** add an entry to `ENTITY_APPEARANCES` (e.g. `'owl' => ['label' => 'Owl', 'art' => 'owl', 'color' => …, 'categories' => ['unseenie']]`) and `registerArt('owl', (ctx, look, size, t) => { … })` in `js/art/unseenies.js`. No gameplay code changes.
 
 **Adding an objective or challenge type:** implement `ObjectiveHandler` (`validate`, `initialize`, `evaluate`, `describe`, `scale`, `defaultTitle`) or `ChallengeType` (`validate` → public/private split, `check`), register it, and add a config entry.
 
@@ -273,4 +273,4 @@ It also covers the anti-abuse rules, every objective handler, mission completion
 - **Geographic safety without a map provider** relies on curated places, optional safe-zone-only releases, reports and moderation. Random spawning stays in development and the simulator.
 - **Accounts are anonymous browser tokens.** The recovery code is the only way to move an account between devices.
 
-**Phase 6 (deliberately not built yet):** AI game master and companion personalities, generated local missions, photo and QR challenges, multi-stage and cooperative quests, factions, push notifications. The entity/objective/challenge/event model is designed so these plug in as new handlers and event consumers.
+**Phase 6 (deliberately not built yet):** AI game master and Unseenie personalities, generated local missions, photo and QR challenges, multi-stage and cooperative quests, factions, push notifications. The entity/objective/challenge/event model is designed so these plug in as new handlers and event consumers.

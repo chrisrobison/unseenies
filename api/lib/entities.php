@@ -244,7 +244,7 @@ function weighted_pick(array $weights): string
     return (string)array_key_first($weights);
 }
 
-const SYSTEM_COMPANION_NAMES = ['Pip', 'Professor Waddles', 'Widget', 'Biscuit', 'Captain Quack', 'Nova', 'Sprocket', 'Maple', 'Ziggy', 'Pocket', 'Juniper', 'Bolt', 'Pebble', 'Marlowe', 'Tuppence', 'Dot'];
+const SYSTEM_UNSEENIE_NAMES = ['Pip', 'Professor Waddles', 'Widget', 'Biscuit', 'Captain Quack', 'Nova', 'Sprocket', 'Maple', 'Ziggy', 'Pocket', 'Juniper', 'Bolt', 'Pebble', 'Marlowe', 'Tuppence', 'Dot'];
 const SYSTEM_FORTUNES = [
     'Whoever finds this: tell a stranger something nice today.',
     'Look up. There is a building near you with a detail nobody notices.',
@@ -254,15 +254,15 @@ const SYSTEM_FORTUNES = [
     'Carry this somewhere with a view, then let it go.',
 ];
 
-/** A system-created entity: mostly treasure, sometimes a companion with a mission or a message. */
+/** A system-created entity: mostly treasure, sometimes an Unseenie with a mission or a message. */
 function system_entity(): array
 {
     $category = weighted_pick(SPAWN_POLICIES['table']);
     $policy = SPAWN_POLICIES['systemPolicy'][$category] ?? 'neighborhood';
-    if ($category === 'companion') {
-        $looks = array_keys(array_filter(ENTITY_APPEARANCES, fn($a) => in_array('companion', $a['categories'], true)));
+    if ($category === 'unseenie') {
+        $looks = array_keys(array_filter(ENTITY_APPEARANCES, fn($a) => in_array('unseenie', $a['categories'], true)));
         $look = $looks[array_rand($looks)];
-        $name = SYSTEM_COMPANION_NAMES[array_rand(SYSTEM_COMPANION_NAMES)];
+        $name = SYSTEM_UNSEENIE_NAMES[array_rand(SYSTEM_UNSEENIE_NAMES)];
         $missions = [
             ['type' => 'distance', 'config' => ['targetM' => random_int(3, 15) * 1000]],
             ['type' => 'guardians', 'config' => ['target' => random_int(3, 6)]],
@@ -271,7 +271,7 @@ function system_entity(): array
         $m = $missions[array_rand($missions)];
         $h = objective_handler($m['type']);
         $cfg = $h->validate($m['config'], ['lat' => 0, 'lng' => 0]);
-        return ['category' => 'companion', 'appearance' => $look, 'name' => $name, 'policy' => $policy,
+        return ['category' => 'unseenie', 'appearance' => $look, 'name' => $name, 'policy' => $policy,
                 'description' => "$name is a " . strtolower(ENTITY_APPEARANCES[$look]['label']) . " who wandered into the world looking for friends. Take $name somewhere new.",
                 'objectives' => [['type' => $m['type'], 'title' => $h->defaultTitle($cfg), 'config' => $cfg]]];
     }

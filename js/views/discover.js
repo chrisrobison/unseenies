@@ -2,7 +2,7 @@
 import { app, emit, fixBody, now } from '../state.js';
 import { h, openSheet, closeSheet, sheetOpen, openModal, closeModal, toast, fmtDist, fmtDuration, chip, categoryLabel, busy, vibrate, timeAgo } from '../ui.js';
 import { liveArt, objectivesList, renderPassport } from './passport.js';
-import { companionMessage } from '../economy.js';
+import { unseenieMessage } from '../economy.js';
 import { distance } from '../geo.js';
 import { sfx } from '../sound.js';
 
@@ -153,7 +153,7 @@ function showGuardianReveal(r) {
     liveArt(e.appearance, 150),
     h('div.pp-kicker', null, "YOU'RE NOW THE GUARDIAN OF"),
     h('h2', null, e.name),
-    e.category === 'companion' ? h('p.speech', null, `“${c.companionMessage || companionMessage(0)}”`) : null,
+    e.category === 'unseenie' ? h('p.speech', null, `“${c.unseenieMessage || unseenieMessage(0)}”`) : null,
     r.note ? h('blockquote', null, `“${r.note}”`, h('small', null, ` — ${r.previousGuardian || 'the last guardian'}`)) : null,
     e.objectives?.length ? objectivesList(e.objectives) : null,
     h('div.terms.compact', null,

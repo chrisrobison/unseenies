@@ -3,7 +3,7 @@ import { Api } from './api.js';
 import { app } from './state.js';
 import { h } from './ui.js';
 import './art/gems.js';
-import './art/companions.js';
+import './art/unseenies.js';
 import './art/objects.js';
 import { renderPassport } from './views/passport.js';
 

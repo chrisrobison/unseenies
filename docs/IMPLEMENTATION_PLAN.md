@@ -68,12 +68,12 @@ Anti-abuse flags make a completed leg *ineligible* for rewards and objectives: u
 
 ## Client
 
-`app.js` is split into `ui.js`, `economy.js` (estimates), `art/` (gems, companions, objects behind a registry keyed by `art` name) and `views/` (discover, carry, passport, create, feed, profile, sim). Tabs become **Radar · Camera · ✦ Create · Carrying · Activity**, and the profile opens from the points pill. Nearby suppression switches from time-based to `revision`-based. The simulator gets a panel: test players, time travel, fly-to presets, grants, maintenance, economy stats. Sim tokens are stored under separate keys.
+`app.js` is split into `ui.js`, `economy.js` (estimates), `art/` (gems, unseenies, objects behind a registry keyed by `art` name) and `views/` (discover, carry, passport, create, feed, profile, sim). Tabs become **Radar · Camera · ✦ Create · Carrying · Activity**, and the profile opens from the points pill. Nearby suppression switches from time-based to `revision`-based. The simulator gets a panel: test players, time travel, fly-to presets, grants, maintenance, economy stats. Sim tokens are stored under separate keys.
 
 ## Phasing
 
 1. Migrations, entities, custody, ledger, settlement, surrender/expiry, creation, sim isolation, tests.
-2. Companion art, passports, countdowns, messages, inventory cards.
+2. Unseenie art, passports, countdowns, messages, inventory cards.
 3. Objective registry + rewards.
 4. Challenge registry + authorizations + reports.
 5. Follow/feed, public passport page, creator/rediscovery bonuses, stats.
